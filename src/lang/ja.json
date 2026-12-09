@@ -21,7 +21,7 @@
   "wv.unsigned": "ダウンロードした WebView2 インストーラーに Microsoft の署名がないため、実行しませんでした。",
   "wv.failed": "WebView2 ランタイムをインストールできませんでした。microsoft.com から「WebView2 Runtime」をインストールして、もう一度お試しください。",
   "un.confirm": "この PC から Overgain を削除しますか?",
-  "un.engine": "オーディオエンジン (Equalizer APO) も削除しますか?\n削除すると、ブースト、EQ、ダイナミクスは動作しなくなります。",
+  "un.engine": "オーディオエンジン (Equalizer APO) も削除しますか?\n削除すると、ブースト、EQ、ダイナミクスは動作しなくなります。 Overgain の設定も削除されます。",
   "setup.title": "Overgain セットアップ",
   "setup.install": "インストール",
   "setup.cancel": "キャンセル",

@@ -21,7 +21,7 @@
   "wv.unsigned": "The downloaded WebView2 installer is not signed by Microsoft, so it was not run.",
   "wv.failed": "Could not install the WebView2 runtime. Install \"WebView2 Runtime\" from microsoft.com, then try again.",
   "un.confirm": "Remove Overgain from this PC?",
-  "un.engine": "Also remove the audio engine (Equalizer APO)?\nBoost, EQ and dynamics stop working without it.",
+  "un.engine": "Also remove the audio engine (Equalizer APO)?\nBoost, EQ and dynamics stop working without it. Your Overgain settings are deleted too.",
   "setup.title": "Overgain Setup",
   "setup.install": "Install",
   "setup.cancel": "Cancel",

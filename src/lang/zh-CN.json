@@ -21,7 +21,7 @@
   "wv.unsigned": "下载的 WebView2 安装程序没有 Microsoft 的签名，因此未运行。",
   "wv.failed": "无法安装 WebView2 运行时。请从 microsoft.com 安装“WebView2 Runtime”，然后重试。",
   "un.confirm": "要从这台电脑中移除 Overgain 吗？",
-  "un.engine": "同时移除音频引擎（Equalizer APO）吗？\n没有它，增强、EQ 和动态处理将停止工作。",
+  "un.engine": "同时移除音频引擎（Equalizer APO）吗？\n没有它，增强、EQ 和动态处理将停止工作。 Overgain 的设置也会一并删除。",
   "setup.title": "Overgain 安装",
   "setup.install": "安装",
   "setup.cancel": "取消",

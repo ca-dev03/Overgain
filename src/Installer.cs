@@ -169,6 +169,7 @@ static class Installer
         {
             key.SetValue("DisplayName", "Overgain");
             key.SetValue("DisplayVersion", Version);
+            key.SetValue("Publisher", "CA-DEV");
             key.SetValue("DisplayIcon", InstalledExe);
             key.SetValue("InstallLocation", InstallDir);
             key.SetValue("UninstallString", $"\"{InstalledExe}\" --uninstall");
@@ -298,8 +299,15 @@ static class Installer
             // This user's own traces, removed before elevating (the elevated copy may be another account).
             Autostart.Apply("off");
             try { File.Delete(DesktopLink); } catch { }
+            if (engine)
+            {
+                // Full removal: the settings go too (the app must be closed first, its WebView2 data is in there).
+                StopRunning();
+                for (int i = 0; i < 10 && Directory.Exists(AppState.Dir); i++)
+                    try { Directory.Delete(AppState.Dir, true); } catch { Thread.Sleep(300); }
+            }
             // Settings stay, but a later install starts with the first-run setup again (devices, engine).
-            try { var s = AppState.Load(); if (s.SetupDone) { s.SetupDone = false; s.Save(); } } catch { }
+            else try { var s = AppState.Load(); if (s.SetupDone) { s.SetupDone = false; s.Save(); } } catch { }
         }
         if (NeedsAdmin) return RunElevated(engine ? ["--uninstall", "--silent", "--with-engine"] : ["--uninstall", "--silent"]);
         StopRunning();
@@ -307,7 +315,7 @@ static class Installer
         try { File.Delete(StartMenuLink); } catch { }
         RegRoot.DeleteSubKeyTree(UninstallKey + AppId, false);
         // A running program cannot delete itself: a short-lived helper removes the folder once this has exited.
-        // Settings in %AppData%\Overgain are kept (only SetupDone is cleared, above).
+        // Settings in %AppData%\Overgain: deleted with the engine, else kept (only SetupDone cleared), above.
         Process.Start(new ProcessStartInfo("cmd.exe", $"/c ping -n 3 127.0.0.1 >nul & rmdir /s /q \"{InstallDir}\"")
             { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
         return 0;

@@ -8,6 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <Version>0.1.1</Version>
+    <Company>CA-DEV</Company>
+    <Product>Overgain</Product>
+    <Copyright>© CA-DEV</Copyright>
     <!-- Written by running Overgain.exe with the make-icon switch and a file name (see Logo.cs); regenerate when the mark changes. -->
     <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
     <!-- Build output stays at the repository root (bin\), next to dist\ - the autostart entry of a dev build points there. -->

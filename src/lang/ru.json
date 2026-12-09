@@ -21,7 +21,7 @@
   "wv.unsigned": "Скачанный установщик WebView2 не подписан Microsoft, поэтому он не был запущен.",
   "wv.failed": "Не удалось установить среду выполнения WebView2. Установите «WebView2 Runtime» с microsoft.com и повторите попытку.",
   "un.confirm": "Удалить Overgain с этого компьютера?",
-  "un.engine": "Удалить также аудиодвижок (Equalizer APO)?\nБез него усиление, EQ и динамика перестанут работать.",
+  "un.engine": "Удалить также аудиодвижок (Equalizer APO)?\nБез него усиление, EQ и динамика перестанут работать. Настройки Overgain тоже будут удалены.",
   "setup.title": "Установка Overgain",
   "setup.install": "Установить",
   "setup.cancel": "Отмена",

@@ -21,7 +21,7 @@
   "wv.unsigned": "Il programma di installazione di WebView2 scaricato non è firmato da Microsoft, quindi non è stato eseguito.",
   "wv.failed": "Impossibile installare il runtime WebView2. Installare \"WebView2 Runtime\" da microsoft.com, quindi riprovare.",
   "un.confirm": "Rimuovere Overgain da questo PC?",
-  "un.engine": "Rimuovere anche il motore audio (Equalizer APO)?\nSenza di esso boost, EQ e dinamica smettono di funzionare.",
+  "un.engine": "Rimuovere anche il motore audio (Equalizer APO)?\nSenza di esso boost, EQ e dinamica smettono di funzionare. Anche le impostazioni di Overgain vengono eliminate.",
   "setup.title": "Installazione di Overgain",
   "setup.install": "Installa",
   "setup.cancel": "Annulla",

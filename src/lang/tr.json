@@ -21,7 +21,7 @@
   "wv.unsigned": "İndirilen WebView2 yükleyicisi Microsoft tarafından imzalanmamış, bu yüzden çalıştırılmadı.",
   "wv.failed": "WebView2 çalışma zamanı yüklenemedi. microsoft.com adresinden \"WebView2 Runtime\" yükleyin, sonra yeniden deneyin.",
   "un.confirm": "Overgain bu bilgisayardan kaldırılsın mı?",
-  "un.engine": "Ses motoru (Equalizer APO) da kaldırılsın mı?\nO olmadan yükseltme, EQ ve dinamikler çalışmaz.",
+  "un.engine": "Ses motoru (Equalizer APO) da kaldırılsın mı?\nO olmadan yükseltme, EQ ve dinamikler çalışmaz. Overgain ayarlarınız da silinir.",
   "setup.title": "Overgain Kurulumu",
   "setup.install": "Yükle",
   "setup.cancel": "İptal",

@@ -21,7 +21,7 @@
   "wv.unsigned": "받은 WebView2 설치기에 Microsoft 서명이 없어 실행하지 않았습니다.",
   "wv.failed": "WebView2 런타임을 설치하지 못했습니다. microsoft.com에서 \"WebView2 Runtime\"을 설치한 뒤 다시 시도하세요.",
   "un.confirm": "이 PC에서 Overgain을 제거할까요?",
-  "un.engine": "오디오 엔진(Equalizer APO)도 제거할까요?\n제거하면 부스트·EQ·다이내믹스가 멈춥니다.",
+  "un.engine": "오디오 엔진(Equalizer APO)도 제거할까요?\n제거하면 부스트·EQ·다이내믹스가 멈춥니다. Overgain 설정도 함께 지워집니다.",
   "setup.title": "Overgain 설치",
   "setup.install": "설치",
   "setup.cancel": "취소",
