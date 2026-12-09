@@ -4,13 +4,13 @@ A Cloudflare Worker that serves the update manifest and counts update checks.
 
 ## Release a new version
 
-1. Raise `<Version>` in `Overgain.csproj` and run `.\build-setup.ps1`. It writes
+1. Raise `<Version>` in `src/Overgain.csproj` and run `.\build-setup.ps1`. It writes
    `dist\OvergainSetup.exe` and `dist\latest.json` (version, download URL, SHA-256).
 2. Upload `OvergainSetup.exe` to the GitHub release for that version (tag `v<version>`).
 3. Paste `dist\latest.json` into `LATEST` in `wrangler.toml` and run `npx wrangler deploy`
    in this folder. Running apps see the new version at their next daily check.
 
-The app reads the manifest from `Updater.ManifestUrl` (`Updater.cs`); set it to
+The app reads the manifest from `Updater.ManifestUrl` (`src/Updater.cs`); set it to
 `https://<your worker or route>/overgain/latest.json` before the first public release.
 
 ## Usage numbers

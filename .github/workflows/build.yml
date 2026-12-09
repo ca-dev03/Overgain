@@ -1,5 +1,5 @@
 # Builds OvergainSetup.exe from this repository on every push and pull request.
-# A tag "v<version>" (matching <Version> in Overgain.csproj) also creates a draft GitHub release
+# A tag "v<version>" (matching <Version> in src/Overgain.csproj) also creates a draft GitHub release
 # with the setup and its update manifest attached; publish the draft by hand after a test install.
 name: build
 

@@ -10,6 +10,8 @@
     <Version>0.1.0</Version>
     <!-- Written by running Overgain.exe with the make-icon switch and a file name (see Logo.cs); regenerate when the mark changes. -->
     <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
+    <!-- Build output stays at the repository root (bin\), next to dist\ - the autostart entry of a dev build points there. -->
+    <BaseOutputPath>..\bin\</BaseOutputPath>
   </PropertyGroup>
 
   <!-- Distribution build (build-setup.ps1): one self-contained exe that carries the app's other files as payload.zip and installs itself. -->
@@ -35,16 +37,15 @@
     <!-- Host strings (tray, installer): see L.cs -->
     <EmbeddedResource Include="lang\*.json" LogicalName="lang.%(Filename).json" />
     <!-- Licence texts shown in Settings > 정보 > 오픈소스 라이선스 (single source: the repo files) -->
-    <Content Include="LICENSE" Link="ui\licenses\gpl-3.0.txt" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="engine-setup\eapo\License.txt" Link="ui\licenses\gpl-2.0.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\LICENSE" Link="ui\licenses\gpl-3.0.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\engine-setup\eapo\License.txt" Link="ui\licenses\gpl-2.0.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- Built separately by plugin\build.bat -->
-    <Content Include="plugin\build\OvergainDyn.dll" Link="OvergainDyn.dll" CopyToOutputDirectory="PreserveNewest" />
-    <Compile Remove="plugin\**;dist\**" />
+    <Content Include="..\plugin\build\OvergainDyn.dll" Link="OvergainDyn.dll" CopyToOutputDirectory="PreserveNewest" />
     <!-- Engine bundle: device helper (engine-setup\build.bat) + Equalizer APO's own files (engine-setup\eapo-bin, see NOTICE.txt) -->
-    <Content Include="engine-setup\build\eapo-devices.exe" Link="engine\eapo-devices.exe" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="engine-setup\eapo\License.txt" Link="engine\License.txt" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="engine-setup\NOTICE.txt" Link="engine\NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="engine-setup\eapo-bin\*" Link="engine\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\engine-setup\build\eapo-devices.exe" Link="engine\eapo-devices.exe" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\engine-setup\eapo\License.txt" Link="engine\License.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\engine-setup\NOTICE.txt" Link="engine\NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\engine-setup\eapo-bin\*" Link="engine\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- The setup exe carries these in payload.zip; keep them out of the publish folder. -->

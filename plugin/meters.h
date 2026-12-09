@@ -1,5 +1,5 @@
 // Shared-memory block the plugin writes and the dashboard reads (and resets).
-// Layout is mirrored in DynMeters.cs - change both together.
+// Layout is mirrored in src/DynMeters.cs - change both together.
 #pragma once
 #include <cstdint>
 
