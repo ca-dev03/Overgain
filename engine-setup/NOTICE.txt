@@ -1,0 +1,18 @@
+Overgain engine bundle
+======================
+
+This folder contains Equalizer APO, which does the actual audio processing, and a small
+command-line helper built from its sources. Both are free software under the GNU General
+Public License version 2 or later (License.txt). They are separate programs from the Overgain
+dashboard, which only installs them and writes their configuration file. Overgain itself is
+licensed under the GNU GPL v3.0 (LICENSE at the repository root).
+
+  Equalizer APO 1.4.2   Copyright (C) Jonas Thedering and contributors
+                        https://sourceforge.net/projects/equalizerapo/
+                        Source: EqualizerAPO-src-1.4.2.zip on that page (unmodified binaries).
+  eapo-devices.exe      Front end to Equalizer APO's device registration code.
+                        Source: engine-setup/ in the Overgain repository (eapo-devices.cpp plus the
+                        Equalizer APO files it links, at the commit named in eapo/SOURCE_COMMIT.txt).
+
+Equalizer APO's bundled libraries (FFTW, libsndfile, Microsoft Visual C++ runtime) keep their
+own licences.

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Overgain</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app enter">
+
+  <nav class="rail">
+    <i class="navind"></i>
+    <div class="brand"><svg class="mark" viewBox="0 0 64 64"><path class="a a1" pathLength="1" d="M17.858 46.142A20 20 0 0 1 43.472 15.617"/><path class="a a2" pathLength="1" d="M50.794 25.160A20 20 0 0 1 46.142 46.142"/></svg></div>
+    <button class="nav on" data-page="dash">
+      <svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg><span data-t="nav.dash"></span>
+    </button>
+    <button class="nav" data-page="eq">
+      <svg viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16"/><path d="M4 9h4M10 15h4M16 7h4"/></svg><span>EQ</span>
+    </button>
+    <button class="nav" data-page="dyn">
+      <svg viewBox="0 0 24 24"><path d="M3 19l7-7h4l7-3"/><path d="M3 5v14h18"/></svg><span data-t="nav.dyn"></span>
+    </button>
+    <button class="nav" data-page="dev">
+      <svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0zM12 17v4"/></svg><span data-t="nav.set"></span>
+    </button>
+  </nav>
+
+  <header class="top">
+    <div class="tones">
+      <span><span data-t="tone.label"></span><i class="tip" data-tipk="tone">i</i></span>
+      <button class="ghost tone" data-kind="sine" data-t="tone.sine"></button>
+      <button class="ghost tone" data-kind="pink" data-t="tone.pink"></button>
+    </div>
+    <div class="tones monbox">
+      <button class="ghost" id="monitor" data-t="mon.btn"></button><i class="tip" data-tipk="monitor">i</i>
+      <input type="range" id="monlevel" min="-30" max="0" step="1">
+      <em id="monv"></em>
+      <select id="mondev" data-tipk="mondev"></select>
+      <span id="monnote"></span>
+    </div>
+    <span class="grow"></span>
+    <span id="engine" class="status"></span>
+  </header>
+
+  <main>
+    <section class="page on" id="p-dash">
+      <div class="col" data-ch="output"></div>
+      <div class="scopes">
+        <div class="scope" data-ch="output">
+          <div class="label"><span data-t="sig.out"></span><span class="clipflag" data-t="clipping"></span><span class="views"><button class="vw" data-view="level" data-t="view.level"></button><button class="vw" data-view="spec" data-t="view.spec"></button></span></div>
+          <canvas class="hist"></canvas>
+        </div>
+        <div class="scope" data-ch="input">
+          <div class="label"><span data-t="sig.in"></span><span class="clipflag" data-t="clipping"></span><span class="views"><button class="vw" data-view="level" data-t="view.level"></button><button class="vw" data-view="spec" data-t="view.spec"></button></span></div>
+          <canvas class="hist"></canvas>
+        </div>
+      </div>
+      <div class="col" data-ch="input"></div>
+    </section>
+
+    <section class="page" id="p-eq">
+      <div class="eqhead">
+        <div class="tabs">
+          <button class="tab on" data-ch="output" data-t="out"></button>
+          <button class="tab" data-ch="input" data-t="in"></button>
+        </div>
+        <span class="grow"></span>
+        <i class="tip" data-tipk="eq">i</i>
+        <button class="ghost" id="eq-on"></button>
+        <button class="ghost" id="eq-reset" data-t="eq.reset"></button>
+      </div>
+      <div class="mon"></div>
+      <canvas id="eq-curve"></canvas>
+      <div class="bands" id="bands"></div>
+    </section>
+
+    <section class="page" id="p-dyn">
+      <div class="eqhead">
+        <div class="tabs">
+          <button class="tab on" data-ch="output" data-t="out"></button>
+          <button class="tab" data-ch="input" data-t="in"></button>
+        </div>
+        <span class="grow"></span>
+        <span class="hint" id="dyn-note"></span>
+        <i class="tip" data-tipk="dynreset">i</i>
+        <button class="ghost" id="dyn-reset" data-t="eq.reset"></button>
+      </div>
+      <div class="mon"></div>
+      <div class="dyn" id="dyn"></div>
+    </section>
+
+    <section class="page" id="p-dev">
+      <div class="devgrid">
+        <div class="field" data-ch="output">
+          <div class="label" data-t="dev.out"></div>
+          <select class="devsel"></select>
+          <p class="hint" id="hint-output"></p>
+          <div class="btns"><button class="ghost sndpanel" data-tab="0" data-t="snd.play"></button></div>
+        </div>
+        <div class="field" data-ch="input">
+          <div class="label" data-t="dev.in"></div>
+          <select class="devsel"></select>
+          <p class="hint" id="hint-input"></p>
+          <div class="btns"><button class="ghost sndpanel" data-tab="1" data-t="snd.rec"></button></div>
+        </div>
+        <div class="field wide">
+          <div class="label" data-t="eng.title"></div>
+          <p class="hint" id="engine-detail"></p>
+          <div class="btns">
+            <button class="ghost engine-act" id="engine-setup" data-action="install" hidden></button>
+            <button class="ghost engine-act" id="engine-reinstall" data-action="reinstall" data-t="eng.reinstall" hidden></button>
+            <button class="ghost engine-act" id="engine-remove" data-action="remove" data-t="eng.remove" hidden></button>
+            <button class="ghost" id="refresh" data-t="eng.refresh"></button>
+          </div>
+          <p class="hint" data-t="eng.note"></p>
+        </div>
+        <div class="field wide">
+          <div class="label" data-t="gen.title"></div>
+          <div class="genrow">
+            <span data-t="gen.lang"></span>
+            <select id="lang"><option value="ko">한국어</option><option value="en">English</option></select>
+            <button class="ghost" id="rerun" data-t="gen.rerun"></button>
+          </div>
+          <div class="genrow">
+            <span data-t="gen.auto"></span>
+            <select id="autostart" class="autosel">
+              <option value="off" data-t="auto.off"></option>
+              <option value="background" data-t="auto.background"></option>
+              <option value="window" data-t="auto.window"></option>
+            </select>
+          </div>
+          <p class="hint" data-t="gen.bg"></p>
+        </div>
+        <div class="field wide">
+          <div class="label" data-t="about.title"></div>
+          <p class="hint" data-t="about.text"></p>
+          <div class="btns"><button class="ghost" id="support" data-t="about.support"></button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bar">
+    <button id="master" class="master"><i></i><span></span></button><i class="tip" data-tipk="master">i</i>
+    <span class="grow"></span>
+    <span class="stat"><span data-t="clip.out"></span> <b id="clip-out">0</b></span>
+    <span class="stat"><span data-t="clip.in"></span> <b id="clip-in">0</b><i class="tip" data-tipk="clip">i</i></span>
+  </footer>
+
+</div>
+<!-- First-run setup: language, devices, engine install. Shown until state.setupDone. -->
+<div id="setup" class="overlay" hidden>
+  <div class="card">
+    <div class="steps"><i></i><i></i><i></i><i></i><i></i></div>
+    <section data-step="0">
+      <h1>언어 · Language</h1>
+      <div class="langs">
+        <button class="ghost lang" data-lang="ko">한국어</button>
+        <button class="ghost lang" data-lang="en">English</button>
+      </div>
+    </section>
+    <section data-step="1">
+      <h1 data-t="setup.dev.title"></h1>
+      <p data-t="setup.dev.text"></p>
+      <div class="field" data-ch="output"><div class="label" data-t="dev.out"></div><select class="devsel"></select></div>
+      <div class="field" data-ch="input"><div class="label" data-t="dev.in"></div><select class="devsel"></select></div>
+    </section>
+    <section data-step="2">
+      <h1 data-t="setup.eng.title"></h1>
+      <p data-t="setup.eng.text"></p>
+      <p id="setup-status"></p>
+    </section>
+    <section data-step="3">
+      <h1 data-t="setup.opt.title"></h1>
+      <p data-t="setup.opt.text"></p>
+      <label class="check"><input type="checkbox" id="setup-shortcut" checked><i></i><span data-t="setup.opt.shortcut"></span></label>
+      <label class="check"><input type="checkbox" id="setup-reset" checked><i></i><span data-t="setup.opt.reset"></span></label>
+      <div class="field"><div class="label" data-t="gen.auto"></div><select class="autosel"><option value="off" data-t="auto.off"></option><option value="background" data-t="auto.background"></option><option value="window" data-t="auto.window"></option></select></div>
+    </section>
+    <section data-step="4">
+      <h1 data-t="setup.done.title"></h1>
+      <p id="setup-done"></p>
+    </section>
+    <div class="wbtns">
+      <button class="ghost" id="setup-back" data-t="setup.back"></button>
+      <span class="grow"></span>
+      <button class="ghost" id="setup-skip" data-t="setup.skip"></button>
+      <button class="ghost primary" id="setup-next"></button>
+    </div>
+  </div>
+</div>
+<!-- Shown for a moment whenever the panel opens; same mark as Logo.cs. -->
+<div id="splash" class="play"><svg class="mark" viewBox="0 0 64 64"><path class="a a1" pathLength="1" d="M17.858 46.142A20 20 0 0 1 43.472 15.617"/><path class="a a2" pathLength="1" d="M50.794 25.160A20 20 0 0 1 46.142 46.142"/></svg><b>OVERGAIN</b></div>
+<div id="tipbox"></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

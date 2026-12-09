@@ -1,0 +1,30 @@
+# build output
+bin/
+obj/
+dist/
+plugin/build/
+engine-setup/build/
+
+# internal working notes - kept in the private notes repo (.private.git), never published
+.private.git/
+CLAUDE.md
+NEXT.md
+knowledge/
+wiki/
+workflow/
+.claude/
+docs/previews/
+
+# per-machine tooling state
+.claude/.stop-warned-*
+.claude/.last-doctor
+.claude/settings.local.json
+.ask-artifacts/
+
+# personal / secrets
+*.reg
+.env
+*.pfx
+*.pem
+*.key
+auth.json
