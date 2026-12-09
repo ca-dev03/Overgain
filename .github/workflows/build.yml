@@ -1,6 +1,8 @@
 # Builds OvergainSetup.exe from this repository on every push and pull request.
-# A tag "v<version>" (matching <Version> in src/Overgain.csproj) also creates a draft GitHub release
-# with the setup and its update manifest attached; publish the draft by hand after a test install.
+# A tag "v<version>" (matching <Version> in src/Overgain.csproj) also creates the GitHub release
+# with the setup and its update manifest attached. With release notes at .github/release-notes/<tag>.md
+# the release is published; without them it stays a draft to publish by hand.
+# An earlier draft for the same tag (from a re-tagged build) is replaced.
 name: build
 
 on:
@@ -61,17 +63,26 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/release-notes
+
       - uses: actions/download-artifact@v4
         with:
           name: OvergainSetup
+          path: out
 
-      - name: Draft release
+      - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
         run: |
-          sha=$(sha256sum OvergainSetup.exe | cut -d' ' -f1)
-          gh release create '${{ github.ref_name }}' OvergainSetup.exe latest.json \
-            --repo '${{ github.repository }}' --draft --title 'Overgain ${{ github.ref_name }}' \
-            --notes "Built by GitHub Actions from ${{ github.sha }}.
-
-          SHA-256 \`OvergainSetup.exe\`: \`$sha\`"
+          for id in $(gh api "repos/$REPO/releases" --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id"); do
+            gh api -X DELETE "repos/$REPO/releases/$id"
+          done
+          notes=".github/release-notes/$TAG.md"
+          if [ -f "$notes" ]; then cp "$notes" notes.md; mode=; else echo "Built by GitHub Actions from $GITHUB_SHA." > notes.md; mode=--draft; fi
+          printf '\n---\nSHA-256 `OvergainSetup.exe`: `%s`\n' "$(sha256sum out/OvergainSetup.exe | cut -d' ' -f1)" >> notes.md
+          gh release create "$TAG" out/OvergainSetup.exe out/latest.json --repo "$REPO" $mode \
+            --title "Overgain $TAG" --notes-file notes.md --verify-tag
