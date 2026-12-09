@@ -57,36 +57,100 @@ static class Installer
     /// <summary>True when this run should install instead of starting the app.</summary>
     public static bool ShouldInstall => HasPayload && !IsInstalledCopy;
 
+    /// <summary>What is on this PC already: the version in the Apps entry, if its program file is still there.</summary>
+    public static string? InstalledVersion
+    {
+        get
+        {
+            if (!File.Exists(InstalledExe)) return null;
+            using var key = RegRoot.OpenSubKey(UninstallKey + AppId);
+            return key?.GetValue("DisplayVersion") as string ?? "?";
+        }
+    }
+
+    /// <summary>-1 = the installed copy is older than this setup, 0 = same, 1 = newer (unreadable counts as older).</summary>
+    public static int CompareInstalled(string installed) =>
+        System.Version.TryParse(installed, out var a) && System.Version.TryParse(Version, out var b) ? a.CompareTo(b) : -1;
+
+    /// <summary>The installed app is running right now (setup will close it).</summary>
+    public static bool InstalledRunning => Process.GetProcessesByName("Overgain").Any(p =>
+    {
+        try { return p.Id != Environment.ProcessId && p.MainModule?.FileName is { } f && Same(f, InstalledExe); }
+        catch { return false; }
+    });
+
     /// <summary>
-    /// Setup: asks (unless silent), installs, starts the installed app. Returns the exit code.
-    /// <c>--update</c> (started by the app's updater, which has just quit) = silent, and the app is
-    /// started again afterwards even if the UAC prompt was declined, so it never just disappears.
+    /// Setup. Interactive: the window (<see cref="SetupForm"/>) runs as the normal user and asks for
+    /// administrator rights only for the copy step, so the app it starts and the donation page it
+    /// opens never run elevated. <c>--silent</c>: no window. <c>--update</c> (started by the app's
+    /// updater, which has just quit) = silent, and the app is started again afterwards even if the
+    /// UAC prompt was declined, so it never just disappears.
     /// </summary>
     public static int RunSetup(string[] args)
     {
+        if (args.Contains(Child)) return Worker(args);
         bool update = args.Contains("--update"), silent = update || args.Contains("--silent");
-        if (NeedsAdmin)
+        if (silent)
         {
-            // The elevated copy installs; the app is started from here so that it runs as the normal user.
-            int code = RunElevated(silent ? ["--silent", Child] : [Child]);
-            if ((code == 0 && !silent) || (update && File.Exists(InstalledExe))) Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true });
+            int code;
+            if (NeedsAdmin) code = RunElevated([Child]);
+            else try { Install(null); code = 0; } catch (Exception ex) { Console.Error.WriteLine(ex.Message); code = 1; }
+            if (update && File.Exists(InstalledExe)) Launch();
             return code;
         }
         ApplicationConfiguration.Initialize();
-        if (silent)
-        {
-            try
-            {
-                Install(null);
-                if (update && !args.Contains(Child)) Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true });
-                return 0;
-            }
-            catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
-        }
-        using var form = new SetupForm(Version, InstallDir, Install);
+        using var form = new SetupForm(Version, InstallDir, InstalledVersion);
         Application.Run(form);
-        if (form.Done && TestRoot == null && !args.Contains(Child)) Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true });
-        return form.Done ? 0 : 1;
+        if (form.StartApp && TestRoot == null) Launch(); // a trial install never starts (it would write a Run entry)
+        return form.Result;
+    }
+
+    static void Launch() => Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true });
+
+    /// <summary>The elevated copy: installs and reports progress ("0.42") or an error ("!message") through a file.</summary>
+    static int Worker(string[] args)
+    {
+        int i = Array.IndexOf(args, "--progress");
+        string? file = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        void Report(string text) { if (file != null) try { File.WriteAllText(file, text); } catch { } }
+        try
+        {
+            Install(p => Report(p.ToString(CultureInfo.InvariantCulture)));
+            return 0;
+        }
+        catch (Exception ex) { Report("!" + ex.Message); return 1; }
+    }
+
+    /// <summary>Install, from the setup window: in this process when it may write there, else in an elevated copy.</summary>
+    public static void InstallInteractive(Action<double> progress)
+    {
+        if (!NeedsAdmin) { Install(progress); return; }
+        string file = Path.GetTempFileName();
+        try
+        {
+            var psi = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" };
+            foreach (var a in new[] { Child, "--progress", file }) psi.ArgumentList.Add(a);
+            Process p;
+            try { p = Process.Start(psi)!; }
+            catch (Win32Exception) { throw new InvalidOperationException(L.T("setup.declined")); }
+            string Read() { try { return File.ReadAllText(file); } catch { return ""; } }
+            using (p)
+            {
+                while (!p.WaitForExit(100))
+                    if (double.TryParse(Read(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) progress(v);
+                if (p.ExitCode != 0)
+                    throw new InvalidOperationException(Read() is { } t && t.StartsWith('!') ? t[1..] : L.T("setup.failed"));
+            }
+        }
+        finally { try { File.Delete(file); } catch { } }
+    }
+
+    /// <summary>Removal from the setup window: the installed copy's own uninstall (it asks about the engine and elevates). True = removed.</summary>
+    public static bool UninstallInteractive()
+    {
+        using var p = Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = false, ArgumentList = { "--uninstall", "--confirmed" } })!;
+        p.WaitForExit();
+        return p.ExitCode == 0;
     }
 
     static void Install(Action<double>? progress)
@@ -169,7 +233,8 @@ static class Installer
     {
         if (!IsInstalledCopy) return 1;
         bool silent = args.Contains("--silent"), engine = args.Contains("--with-engine");
-        if (!silent && MessageBox.Show(L.T("un.confirm"), "Overgain",
+        // --confirmed: the setup window already asked.
+        if (!silent && !args.Contains("--confirmed") && MessageBox.Show(L.T("un.confirm"), "Overgain",
                 MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return 1;
         // The audio engine keeps working without the app; only take out the one this app installed, and only if wanted.
         if (!silent && TestRoot == null && EngineSetup.Owned) engine = MessageBox.Show(
@@ -193,42 +258,82 @@ static class Installer
     }
 }
 
-/// <summary>The one-window setup: what, where, a progress line, and done.</summary>
+/// <summary>
+/// The setup window. Fresh PC: install. Already installed: update / repair / install an older
+/// version, or remove. Ends on a page with a thank-you, the donation link and "Start Overgain".
+/// </summary>
 sealed class SetupForm : Form
 {
     static readonly Color Bg = Color.FromArgb(10, 10, 10), Line2 = Color.FromArgb(58, 56, 54), Text_ = Color.FromArgb(232, 230, 226), Mute = Color.FromArgb(139, 137, 133);
+    const int W = 520, H = 340, Pad = 36;
 
-    readonly bool runtime = WebViewRuntime.Present;
+    enum Page { Choose, Working, Done, Removed }
+    enum Kind { Install, Update, Repair, Older }
+
+    readonly bool runtime = WebViewRuntime.Present, running = Installer.InstalledRunning;
     readonly string version, dir;
-    readonly Action<Action<double>?> install;
-    readonly Button go = new(), cancel = new();
-    double progress = -1; // -1 = not started
+    readonly string? installed;
+    readonly Kind kind;
+    readonly Button go = new(), cancel = new(), donate = new();
+    readonly RadioButton keep = new(), remove = new();
+    readonly CheckBox start = new();
+    Page page = Page.Choose;
+    double progress;
     string? error;
-    public bool Done { get; private set; }
 
-    public SetupForm(string version, string dir, Action<Action<double>?> install)
+    /// <summary>Setup's exit code: 0 = installed or removed, 1 = cancelled or failed.</summary>
+    public int Result { get; private set; } = 1;
+    public bool StartApp => page == Page.Done && start.Checked;
+
+    public SetupForm(string version, string dir, string? installed)
     {
-        (this.version, this.dir, this.install) = (version, dir, install);
+        (this.version, this.dir, this.installed) = (version, dir, installed);
+        kind = installed == null ? Kind.Install : Installer.CompareInstalled(installed) switch { < 0 => Kind.Update, 0 => Kind.Repair, _ => Kind.Older };
         Text = L.T("setup.title");
         Icon = Logo.Icon(new Size(32, 32));
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(520, 320);
+        ClientSize = new Size(W, H);
         BackColor = Bg;
+        ForeColor = Text_;
         DoubleBuffered = true;
         Font = new Font("Segoe UI", 9.5f);
-        Style(go, L.T("setup.install"), true);
+
+        Style(go, "", true);
         Style(cancel, L.T("setup.cancel"), false);
-        go.SetBounds(520 - 36 - 110, 320 - 30 - 34, 110, 34);
-        cancel.SetBounds(520 - 36 - 110 - 10 - 96, 320 - 30 - 34, 96, 34);
-        go.Click += async (_, _) => await Run();
+        go.SetBounds(W - Pad - 120, H - 30 - 34, 120, 34);
+        cancel.SetBounds(W - Pad - 120 - 10 - 96, H - 30 - 34, 96, 34);
+        go.Click += async (_, _) => await Go();
         cancel.Click += (_, _) => Close();
-        Controls.Add(go);
-        Controls.Add(cancel);
+
+        // Already installed: what to do with it.
+        keep.Text = kind switch { Kind.Update => L.T("setup.opt.update", version), Kind.Repair => L.T("setup.opt.repair"), _ => L.T("setup.opt.older", version) };
+        remove.Text = L.T("setup.opt.remove");
+        foreach (var r in new[] { keep, remove }) { r.FlatStyle = FlatStyle.Flat; r.ForeColor = Text_; r.AutoSize = true; r.Cursor = Cursors.Hand; r.CheckedChanged += (_, _) => Refresh_(); }
+        keep.Location = new Point(Pad, 176);
+        remove.Location = new Point(Pad, 204);
+        keep.Checked = true;
+
+        // Last page.
+        Style(donate, L.T("setup.donate"), false);
+        donate.FlatAppearance.BorderColor = Logo.Accent;
+        donate.ForeColor = Logo.Accent;
+        donate.SetBounds(Pad, 196, 150, 34);
+        donate.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(MainForm.BmcUrl) { UseShellExecute = true }); } catch { } };
+        start.Text = L.T("setup.launch");
+        start.FlatStyle = FlatStyle.Flat;
+        start.ForeColor = Text_;
+        start.AutoSize = true;
+        start.Checked = true;
+        start.Cursor = Cursors.Hand;
+        start.Location = new Point(Pad, H - 30 - 26);
+
+        Controls.AddRange([go, cancel, keep, remove, donate, start]);
         AcceptButton = go;
         CancelButton = cancel;
+        Refresh_();
     }
 
     static void Style(Button b, string text, bool primary)
@@ -241,26 +346,86 @@ sealed class SetupForm : Form
         b.Cursor = Cursors.Hand;
     }
 
-    async Task Run()
+    /// <summary>Dev hook (`Overgain.exe --setup-shots &lt;dir&gt; [lang]`): every page as PNG, nothing installed.</summary>
+    public static void SaveShots(string dir, string? lang)
     {
-        if (Done) { Close(); return; }
-        go.Enabled = cancel.Enabled = false;
+        L.Use(lang);
+        ApplicationConfiguration.Initialize();
+        Directory.CreateDirectory(dir);
+        var cases = new (string Name, string? Installed, Page Page, bool Remove)[]
+        {
+            ("1-fresh", null, Page.Choose, false), ("2-update", "0.0.9", Page.Choose, false),
+            ("3-repair", Installer.Version, Page.Choose, false), ("4-older", "9.9.9", Page.Choose, false),
+            ("5-remove", Installer.Version, Page.Choose, true), ("6-working", "0.0.9", Page.Working, false),
+            ("7-done-update", "0.0.9", Page.Done, false), ("8-done-install", null, Page.Done, false),
+            ("9-removed", Installer.Version, Page.Removed, false),
+        };
+        foreach (var c in cases)
+        {
+            using var f = new SetupForm(Installer.Version, Installer.InstallDir, c.Installed) { StartPosition = FormStartPosition.Manual, Location = new Point(-4000, -4000), ShowInTaskbar = false };
+            f.Show();
+            if (c.Remove) f.remove.Checked = true;
+            f.page = c.Page;
+            f.progress = 0.6;
+            f.Refresh_();
+            Application.DoEvents();
+            using var bmp = new Bitmap(f.ClientSize.Width, f.ClientSize.Height);
+            f.DrawToBitmap(bmp, new Rectangle(Point.Empty, f.ClientSize));
+            bmp.Save(Path.Combine(dir, c.Name + ".png"));
+            f.Close();
+        }
+    }
+
+    bool Removing => installed != null && remove.Checked;
+
+    /// <summary>Shows the controls of the current page and labels the main button.</summary>
+    void Refresh_()
+    {
+        bool choose = page == Page.Choose, working = page == Page.Working;
+        keep.Visible = remove.Visible = installed != null && choose;
+        donate.Visible = start.Visible = page == Page.Done;
+        cancel.Visible = choose;
+        go.Enabled = !working;
+        go.Text = page switch
+        {
+            Page.Done => L.T("setup.finish"),
+            Page.Removed => L.T("setup.close"),
+            _ when Removing => L.T("setup.go.remove"),
+            _ => kind switch { Kind.Update => L.T("setup.go.update"), Kind.Repair => L.T("setup.go.repair"), _ => L.T("setup.install") },
+        };
+        Invalidate();
+    }
+
+    async Task Go()
+    {
+        if (page is Page.Done or Page.Removed) { Close(); return; }
         error = null;
         progress = 0;
-        Invalidate();
+        bool removing = Removing;
+        page = Page.Working;
+        Refresh_();
         try
         {
-            await Task.Run(() => install(p => BeginInvoke(() => { progress = p; Invalidate(); })));
-            Done = true;
-            Close(); // the installed app starts right away and greets with its own first-run setup
+            if (removing)
+            {
+                bool gone = await Task.Run(Installer.UninstallInteractive);
+                page = gone ? Page.Removed : Page.Choose;
+                if (gone) Result = 0;
+            }
+            else
+            {
+                await Task.Run(() => Installer.InstallInteractive(p => BeginInvoke(() => { progress = p; Invalidate(); })));
+                page = Page.Done;
+                Result = 0;
+            }
         }
         catch (Exception ex)
         {
             error = ex.Message;
-            progress = -1;
-            go.Enabled = cancel.Enabled = true;
-            Invalidate();
+            page = Page.Choose;
         }
+        Refresh_();
+        if (page != Page.Choose) AcceptButton = go;
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -270,25 +435,51 @@ sealed class SetupForm : Form
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         float s = DeviceDpi / 96f;
         g.ScaleTransform(s, s);
-        Logo.Draw(g, 36 + 22, 62, 20, 5.2f, Logo.Light, Logo.Accent);
+        Logo.Draw(g, Pad + 22, 62, 20, 5.2f, Logo.Light, Logo.Accent);
         using var title = new Font("Segoe UI Light", 20f);
+        using var big = new Font("Segoe UI", 12f);
         using var small = new Font("Segoe UI", 9.5f);
         using var text = new SolidBrush(Text_);
         using var mute = new SolidBrush(Mute);
         g.DrawString("Overgain", title, text, 96, 38);
         g.DrawString(version, small, mute, 100, 76);
-        g.DrawString(L.T("setup.desc"), small, mute, new RectangleF(36, 122, 448, 40));
-        g.DrawString(L.T("setup.dir"), small, mute, 36, 168);
-        g.DrawString(dir, small, text, new RectangleF(36, 188, 448, 20), new StringFormat { Trimming = StringTrimming.EllipsisPath, FormatFlags = StringFormatFlags.NoWrap });
-        if (error == null && !runtime)
-            g.DrawString(L.T("setup.webview"), small, mute, new RectangleF(36, 240, 448, 20));
-        if (error != null) { using var bad = new SolidBrush(Color.FromArgb(239, 83, 80)); g.DrawString(error, small, bad, new RectangleF(36, 214, 448, 36)); }
-        if (progress >= 0)
+        const float wide = W - 2 * Pad;
+
+        if (page is Page.Done or Page.Removed)
+        {
+            string done = page == Page.Removed ? L.T("setup.done.remove")
+                : kind switch { Kind.Update => L.T("setup.done.update", version), Kind.Repair => L.T("setup.done.repair"), _ => L.T("setup.done.install") };
+            g.DrawString(done, big, text, new RectangleF(Pad, 122, wide, 28));
+            if (page == Page.Done) g.DrawString(L.T("setup.thanks"), small, mute, new RectangleF(Pad, 154, wide, 40));
+            return;
+        }
+
+        if (installed == null)
+        {
+            g.DrawString(L.T("setup.desc"), small, mute, new RectangleF(Pad, 122, wide, 40));
+            g.DrawString(L.T("setup.dir"), small, mute, Pad, 168);
+            g.DrawString(dir, small, text, new RectangleF(Pad, 188, wide, 20), new StringFormat { Trimming = StringTrimming.EllipsisPath, FormatFlags = StringFormatFlags.NoWrap });
+        }
+        else
+            g.DrawString(L.T("setup.found", installed), big, text, new RectangleF(Pad, 122, wide, 28));
+
+        float y = 240;
+        if (error != null)
+        {
+            using var bad = new SolidBrush(Color.FromArgb(239, 83, 80));
+            g.DrawString(error, small, bad, new RectangleF(Pad, y, wide, 36));
+        }
+        else if (page == Page.Working)
         {
             using var track = new Pen(Line2);
             using var fill = new Pen(Logo.Accent, 2);
-            g.DrawLine(track, 36, 232, 484, 232);
-            g.DrawLine(fill, 36, 232, 36 + 448 * (float)progress, 232);
+            g.DrawLine(track, Pad, y + 8, W - Pad, y + 8);
+            if (!Removing) g.DrawLine(fill, Pad, y + 8, Pad + wide * (float)progress, y + 8);
+        }
+        else
+        {
+            if (running && !Removing) { g.DrawString(L.T("setup.running"), small, mute, new RectangleF(Pad, y, wide, 20)); y += 20; }
+            if (!runtime && !Removing) g.DrawString(L.T("setup.webview"), small, mute, new RectangleF(Pad, y, wide, 20));
         }
     }
 }

@@ -16,6 +16,7 @@ static class Program
         if (args.Length > 0 && args[0] == "--engine") return EngineSetup.Run(args); // elevated helper mode
         // Build step: writes the exe icon (app.ico) from the same drawing the app uses at run time.
         if (args.Length > 1 && args[0] == "--make-icon") { File.WriteAllBytes(args[1], Logo.IcoBytes()); return 0; }
+        if (args.Length > 1 && args[0] == "--setup-shots") { SetupForm.SaveShots(args[1], args.Length > 2 ? args[2] : null); return 0; }
         if (args.Contains("--uninstall")) return Installer.Uninstall(args);
         // The distributed setup exe is this program: away from its install folder it installs itself.
         if (Installer.ShouldInstall) return Installer.RunSetup(args);
@@ -183,7 +184,7 @@ sealed class MainForm : Form
     }
 
     // Donation pages. The UI only names which one ("bmc" / "github"); the address never comes from it.
-    const string BmcUrl = "https://buymeacoffee.com/cadev";
+    internal const string BmcUrl = "https://buymeacoffee.com/cadev";
     /// <summary>GitHub Sponsors profile; null until the sponsors application is approved (the UI then shows it as coming soon).</summary>
     const string? SponsorsUrl = null;
 
