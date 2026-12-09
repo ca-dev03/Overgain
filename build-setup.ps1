@@ -3,7 +3,7 @@
 # (plugin\build.bat, engine-setup\build.bat) - their outputs are picked up from the normal build.
 # Also writes dist\latest.json, the update manifest for this release (see update-server\README.md).
 # -Repo <owner>/<name>: the GitHub repository whose release will carry OvergainSetup.exe.
-param([string]$Repo = '<owner>/<repo>')
+param([string]$Repo = 'ca-dev03/Overgain')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 

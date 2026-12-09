@@ -1,7 +1,7 @@
 // Overgain site. No build step: plain HTML, CSS and this file.
 
 // GitHub repository as "owner/name". While empty, download and GitHub links show as "coming soon".
-const REPO = '';
+const REPO = 'ca-dev03/Overgain';
 
 /* ---------- links ---------- */
 const LINKS = REPO && {
