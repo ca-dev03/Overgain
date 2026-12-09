@@ -13,7 +13,7 @@ const CH = {
 const BOOST = { min: -20, max: 30 };
 const CLIP_DB = -0.1, FLOOR_DB = -60;
 
-let S = null, D = null, E = null, DEF = null, FREQS = [], Q = 1.41, editCh = 'output';
+let S = null, D = null, E = null, DEF = null, SPONSORS = false, UPD = null, FREQS = [], Q = 1.41, editCh = 'output';
 const live = { out: null, in: null };
 const hold = { out: -140, in: -140 };
 const clips = { out: 0, in: 0 };
@@ -126,6 +126,7 @@ function deviceOf(ch) {
 }
 
 function render() {
+  renderUpdate();
   for (const ch of Object.keys(CH)) {
     const col = $(`.col[data-ch=${ch}]`), b = S[ch].boostDb, dev = deviceOf(ch);
     $('.num', col).textContent = signed(b);
@@ -521,7 +522,7 @@ function onMeter(msg) {
 
 /* ---------- wiring ---------- */
 function init(msg) {
-  ({ state: S, devices: D, engine: E, defaults: DEF, freqs: FREQS, q: Q } = msg);
+  ({ state: S, devices: D, engine: E, defaults: DEF, sponsors: SPONSORS, update: UPD, freqs: FREQS, q: Q } = msg);
   $('#bands').innerHTML = FREQS.map((f, i) =>
     `<label class="band"><em></em><input type="range" min="-12" max="12" step="0.5" data-i="${i}">` +
     `<span>${f >= 1000 ? f / 1000 + 'k' : f}</span></label>`).join('');
@@ -542,6 +543,40 @@ function setLang(lang) {
   $$('.col').forEach(buildColumn);
   $$('.mon').forEach(buildMonitor);
   buildDyn();
+}
+
+/* ---------- updates (Settings > 정보) ---------- */
+// The host checks and installs; this only shows where that is. Hidden entirely while the
+// build has no update address.
+function renderUpdate() {
+  const u = UPD;
+  if (!u || !S) return;
+  $('#upd-ver').textContent = t('upd.ver').replace('{v}', u.current);
+  for (const id of ['#upd-status', '#upd-check', '#upd-auto-row']) $(id).hidden = !u.configured;
+  $('#upd-auto').checked = S.updateCheck !== false;
+  const downloading = u.busy && u.progress >= 0;
+  const st = $('#upd-status');
+  st.textContent = downloading ? t('upd.getting').replace('{p}', Math.round(u.progress * 100))
+    : u.busy ? t('upd.checking')
+    : u.error === 'check' ? t('upd.err.check')
+    : u.error ? t('upd.err.get')
+    : u.available ? t('upd.new').replace('{v}', u.available)
+    : u.upToDate ? t('upd.latest') : '';
+  st.className = u.error ? 'bad' : u.available ? 'acc' : '';
+  st.title = u.error && u.error !== 'check' ? u.error : '';
+  $('#upd-check').disabled = u.busy;
+  $('#upd-install').hidden = !u.available || downloading;
+  $('#upd-install').disabled = u.busy;
+  $('#upd-notes').hidden = !u.available || !u.notes;
+  $('#upd-notes').textContent = u.notes || '';
+}
+
+/* ---------- donate: pick a channel ---------- */
+function openDonate() {
+  const gh = $('.dpick[data-via=github]');
+  gh.disabled = !SPONSORS;
+  $('small', gh).textContent = t(SPONSORS ? 'don.gh.text' : 'don.soon');
+  $('#donate-pick').hidden = false;
 }
 
 /* ---------- open-source licences (Settings > 정보) ---------- */
@@ -637,6 +672,8 @@ host?.addEventListener('message', e => {
   else if (m.type === 'monitor') { mon = m; renderMonitor(); }
   // Going to the tray leaves the logo up, so the window comes back logo-first and then reveals the panel.
   else if (m.type === 'hidden') { const s = $('#splash'); s.classList.remove('play'); s.classList.add('cover'); }
+  else if (m.type === 'update') { UPD = m.update; renderUpdate(); }
+  else if (m.type === 'donate') openDonate(); // tray menu > 후원하기
   else if (m.type === 'shown') greet(0.72); // already running: a quicker hello
   else if (m.type === 'state') { S = m.state; render(); } // changed from the tray menu
   else if (m.type === 'error') { window.lastError = m.message; console.error(m.message); }
@@ -691,6 +728,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.classList.contains('autosel')) { S.autostart = e.target.value; commit(); return; }
+  if (e.target.id === 'upd-auto') { S.updateCheck = e.target.checked; commit(); return; }
   if (e.target.id === 'lang') { S.lang = e.target.value; setLang(S.lang); commit(); return; }
   if (e.target.id === 'mondev') { S.monitorDeviceId = e.target.value || null; commit(); return; }
   if (!e.target.classList.contains('devsel')) return;
@@ -714,8 +752,12 @@ document.addEventListener('click', e => {
   else if (el.classList.contains('engine-act')) send({ type: 'engineSetup', action: el.dataset.action });
   else if (el.id === 'rerun') showSetup(0);
   else if (el.classList.contains('retry')) send({ type: 'engineSetup', action: 'install' }); // attach the engine to this device
-  else if (el.closest('#donate')) send({ type: 'support' }); // the host opens the page in the default browser
+  else if (el.closest('#donate') || el.id === 'support') openDonate();
+  else if (el.closest('.dpick')) { const b = el.closest('.dpick'); if (!b.disabled) { send({ type: 'support', via: b.dataset.via }); $('#donate-pick').hidden = true; } }
+  else if (el.id === 'donate-close' || el.id === 'donate-pick') $('#donate-pick').hidden = true;
   else if (el.classList.contains('fault') || el.id === 'engine') goSettings();
+  else if (el.id === 'upd-check') send({ type: 'updateCheck' });
+  else if (el.id === 'upd-install') send({ type: 'updateInstall' });
   else if (el.id === 'licenses-open') openLicenses();
   else if (el.id === 'licenses-close' || el.id === 'licenses') $('#licenses').hidden = true;
   else if (el.closest('#lic-list button')) showLicense(+el.closest('button').dataset.i);

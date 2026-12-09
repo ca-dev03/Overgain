@@ -329,3 +329,22 @@ select {
 #lic-list button.on { border-left-color: var(--acc); }
 #lic-text { overflow: auto; margin: 0; padding-right: 8px; white-space: pre-wrap; font: 11px/1.55 Consolas, "Cascadia Mono", monospace; color: var(--mute); user-select: text; }
 .wbtns .sp { flex: 1; }
+
+/* ---------- donate picker ---------- */
+.overlay .card.don { width: 560px; height: auto; }
+.dgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+.dpick { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 22px 20px; border: 1px solid var(--line2); text-align: left; color: var(--text); transition: border-color .15s, background .15s; }
+.dpick b { font-weight: 300; font-size: 17px; }
+.dpick small { color: var(--mute); font-size: 12px; }
+.dpick:hover:not(:disabled) { border-color: var(--acc); background: rgba(223, 160, 110, .06); }
+.dpick:disabled { opacity: .45; cursor: default; }
+
+/* ---------- updates (Settings > 정보) ---------- */
+.upd { gap: 14px; }
+#upd-ver { color: var(--text); }
+#upd-status { color: var(--mute); font-size: 12px; }
+#upd-status.acc { color: var(--acc); }
+#upd-status.bad { color: #ef5350; }
+.upd .ghost { margin: 0; }
+.upd #upd-check { margin-left: auto; }
+#upd-auto-row { margin: 4px 0 14px; }

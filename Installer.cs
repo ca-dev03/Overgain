@@ -53,26 +53,35 @@ static class Installer
     static bool Same(string a, string b) => string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
     static bool IsInstalledCopy => Same(AppContext.BaseDirectory, InstallDir);
     internal static bool En => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "ko";
-    static string Version => typeof(Installer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "1.0";
+    internal static string Version => typeof(Installer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "1.0";
 
     /// <summary>True when this run should install instead of starting the app.</summary>
     public static bool ShouldInstall => HasPayload && !IsInstalledCopy;
 
-    /// <summary>Setup: asks (unless silent), installs, starts the installed app. Returns the exit code.</summary>
+    /// <summary>
+    /// Setup: asks (unless silent), installs, starts the installed app. Returns the exit code.
+    /// <c>--update</c> (started by the app's updater, which has just quit) = silent, and the app is
+    /// started again afterwards even if the UAC prompt was declined, so it never just disappears.
+    /// </summary>
     public static int RunSetup(string[] args)
     {
-        bool silent = args.Contains("--silent");
+        bool update = args.Contains("--update"), silent = update || args.Contains("--silent");
         if (NeedsAdmin)
         {
             // The elevated copy installs; the app is started from here so that it runs as the normal user.
             int code = RunElevated(silent ? ["--silent", Child] : [Child]);
-            if (code == 0 && !silent) Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true });
+            if ((code == 0 && !silent) || (update && File.Exists(InstalledExe))) Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true });
             return code;
         }
         ApplicationConfiguration.Initialize();
         if (silent)
         {
-            try { Install(null); return 0; }
+            try
+            {
+                Install(null);
+                if (update && !args.Contains(Child)) Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true });
+                return 0;
+            }
             catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
         }
         using var form = new SetupForm(En, Version, InstallDir, Install);

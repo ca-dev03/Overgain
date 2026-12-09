@@ -87,6 +87,13 @@ sealed class MainForm : Form
     bool startHidden, quitting, toldAboutTray;
     string? boundKey; // the devices the engine was last pointed at
 
+    // Updates: first look shortly after start, then hourly ticks (Updater.Due keeps it to once a day).
+    readonly System.Windows.Forms.Timer updateTimer = new() { Interval = 20_000 };
+    UpdateInfo? update;
+    string? updateError, toldUpdate;
+    bool updateBusy, updateUpToDate;
+    double updateProgress = -1; // download progress 0..1; -1 = not downloading
+
     [DllImport("dwmapi.dll")]
     static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
@@ -126,6 +133,8 @@ sealed class MainForm : Form
             else ApplyEngine();
         };
         watch.Start();
+        updateTimer.Tick += async (_, _) => await CheckUpdateAsync(false);
+        updateTimer.Start();
         if (startHidden) ApplyEngine();
         BackColor = Bg;
         ClientSize = new Size(1280, 800);
@@ -168,16 +177,82 @@ sealed class MainForm : Form
         bool en = state.Lang == "en";
         var items = tray.ContextMenuStrip!.Items;
         items.Clear();
+        if (update != null && !updateBusy)
+            items.Add(en ? $"Install update {update.Version}" : $"업데이트 {update.Version} 설치", null, (_, _) => { ShowWindow(); _ = InstallUpdateAsync(); });
         items.Add(en ? "Open control panel" : "제어판 열기", null, (_, _) => ShowWindow());
-        items.Add(en ? "Support Overgain" : "후원하기", null, (_, _) => OpenSupport());
+        items.Add(en ? "Support Overgain" : "후원하기", null, (_, _) => { ShowWindow(); Post(new { type = "donate" }); });
         items.Add(new ToolStripSeparator());
         items.Add(en ? "Quit" : "종료", null, (_, _) => { quitting = true; Close(); });
     }
 
-    const string SupportUrl = "https://buymeacoffee.com/cadev";
+    // Donation pages. The UI only names which one ("bmc" / "github"); the address never comes from it.
+    const string BmcUrl = "https://buymeacoffee.com/cadev";
+    /// <summary>GitHub Sponsors profile; null until the sponsors application is approved (the UI then shows it as coming soon).</summary>
+    const string? SponsorsUrl = null;
 
     /// <summary>Opens the donation page in the default browser (fixed URL, never one sent by the UI).</summary>
-    static void OpenSupport() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(SupportUrl) { UseShellExecute = true });
+    static void OpenSupport(string? via)
+    {
+        var url = via == "github" ? SponsorsUrl : BmcUrl;
+        if (url != null) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+    }
+
+    /// <summary>Automatic (daily, if enabled) or manual check for a newer release.</summary>
+    async Task CheckUpdateAsync(bool manual)
+    {
+        updateTimer.Interval = 60 * 60 * 1000;
+        if (updateBusy || !Updater.Configured || (!manual && (!state.UpdateCheck || !Updater.Due))) return;
+        updateBusy = true;
+        updateError = null;
+        SendUpdate();
+        try { update = await Updater.CheckAsync(); updateUpToDate = update == null; }
+        catch { if (manual) updateError = "check"; } // an automatic check just tries again tomorrow
+        updateBusy = false;
+        SendUpdate();
+        if (update != null && !Visible && toldUpdate != update.Version)
+        {
+            toldUpdate = update.Version;
+            tray.ShowBalloonTip(4000, "Overgain", state.Lang == "en"
+                ? $"Version {update.Version} is available. Right-click the tray icon to install."
+                : $"새 버전 {update.Version}이 나왔습니다. 트레이 아이콘을 오른쪽 클릭해 설치하세요.", ToolTipIcon.None);
+        }
+    }
+
+    /// <summary>Downloads and verifies the new setup, starts it in update mode and quits (it starts the app again).</summary>
+    async Task InstallUpdateAsync()
+    {
+        if (update == null || updateBusy) return;
+        updateBusy = true;
+        updateError = null;
+        updateProgress = 0;
+        SendUpdate();
+        try
+        {
+            var setup = await Updater.DownloadAsync(update, p => BeginInvoke(() => { updateProgress = p; SendUpdate(); }));
+            Updater.Launch(setup);
+            quitting = true;
+            Close();
+            return;
+        }
+        catch (Exception ex) { updateError = ex.Message; }
+        updateBusy = false;
+        updateProgress = -1;
+        SendUpdate();
+    }
+
+    object UpdateState() => new
+    {
+        configured = Updater.Configured,
+        current = Updater.Current,
+        busy = updateBusy,
+        progress = updateProgress,
+        available = update?.Version,
+        notes = update?.Notes,
+        upToDate = updateUpToDate,
+        error = updateError,
+    };
+
+    void SendUpdate() => Post(new { type = "update", update = UpdateState() });
 
     (string, Color) EngineStatus()
     {
@@ -343,10 +418,16 @@ sealed class MainForm : Form
                     _ = SetupEngineAsync(msg.GetProperty("action").GetString() switch { "remove" => "remove", "reinstall" => "reinstall", _ => "install" });
                     break;
                 case "support":
-                    OpenSupport();
+                    OpenSupport(msg.TryGetProperty("via", out var via) ? via.GetString() : null);
                     break;
                 case "shortcut":
                     CreateDesktopShortcut();
+                    break;
+                case "updateCheck":
+                    _ = CheckUpdateAsync(true);
+                    break;
+                case "updateInstall":
+                    _ = InstallUpdateAsync();
                     break;
                 case "tone":
                     var kind = msg.GetProperty("kind").GetString() ?? "off";
@@ -475,6 +556,8 @@ sealed class MainForm : Form
         engine = EngineInfo(),
         freqs = Engine.EqFreqs,
         defaults = new { output = Channel.Default(false), input = Channel.Default(true) },
+        sponsors = SponsorsUrl != null,
+        update = UpdateState(),
         q = Engine.EqQ,
         devices = new { output = audio.List(DataFlow.Render), input = audio.List(DataFlow.Capture) },
     });

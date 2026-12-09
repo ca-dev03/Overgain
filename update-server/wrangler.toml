@@ -1,0 +1,12 @@
+name = "overgain-update"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# One data point per update check: blob1 = app version.
+[[analytics_engine_datasets]]
+binding = "CHECKS"
+dataset = "overgain_checks"
+
+[vars]
+# Paste dist\latest.json here for each release (build-setup.ps1 writes it), then `npx wrangler deploy`.
+LATEST = '{"version":"0.1.0","url":"https://example.invalid/OvergainSetup.exe","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}'

@@ -1,6 +1,9 @@
 # Builds dist\OvergainSetup.exe: the app as one self-contained file that installs itself
 # (see Installer.cs). Needs the plugin and the engine helper to be built already
 # (plugin\build.bat, engine-setup\build.bat) - their outputs are picked up from the normal build.
+# Also writes dist\latest.json, the update manifest for this release (see update-server\README.md).
+# -Repo <owner>/<name>: the GitHub repository whose release will carry OvergainSetup.exe.
+param([string]$Repo = '<owner>/<repo>')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
@@ -23,3 +26,11 @@ dotnet publish -c Release -r win-x64 -p:Dist=true -o dist\publish -nologo -v q
 if ($LASTEXITCODE) { throw 'publish failed' }
 Copy-Item dist\publish\Overgain.exe dist\OvergainSetup.exe -Force
 Get-Item dist\OvergainSetup.exe | ForEach-Object { '{0}  {1:N1} MB' -f $_.FullName, ($_.Length / 1MB) }
+
+$version = ([xml](Get-Content Overgain.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+[ordered]@{
+    version = $version
+    url     = "https://github.com/$Repo/releases/download/v$version/OvergainSetup.exe"
+    sha256  = (Get-FileHash dist\OvergainSetup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+} | ConvertTo-Json -Compress | Set-Content dist\latest.json -Encoding utf8NoBOM
+Get-Content dist\latest.json

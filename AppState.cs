@@ -85,6 +85,8 @@ sealed class AppState
     public string? Lang { get; set; }
     /// <summary>False until the first-run setup (language, devices, engine) has been completed.</summary>
     public bool SetupDone { get; set; }
+    /// <summary>Check for a new version once a day (sends only the app version).</summary>
+    public bool UpdateCheck { get; set; } = true;
     public Channel Output { get; set; } = Channel.Default(false);
     public Channel Input { get; set; } = Channel.Default(true);
 

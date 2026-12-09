@@ -137,7 +137,15 @@
         <div class="field wide">
           <div class="label" data-t="about.title"></div>
           <p class="hint" data-t="about.text"></p>
-          <div class="btns"><button class="ghost" id="licenses-open" data-t="lic.open"></button></div>
+          <div class="genrow upd">
+            <span id="upd-ver"></span>
+            <span id="upd-status"></span>
+            <button class="ghost" id="upd-check" data-t="upd.check"></button>
+            <button class="ghost" id="upd-install" data-t="upd.install" hidden></button>
+          </div>
+          <p class="hint" id="upd-notes" hidden></p>
+          <label class="check" id="upd-auto-row"><input type="checkbox" id="upd-auto"><i></i><span data-t="upd.auto"></span></label>
+          <div class="btns"><button class="ghost" id="licenses-open" data-t="lic.open"></button><button class="ghost" id="support" data-t="about.support"></button></div>
         </div>
       </div>
     </section>
@@ -193,6 +201,18 @@
   </div>
 </div>
 <!-- Shown for a moment whenever the panel opens; same mark as Logo.cs. -->
+<div id="donate-pick" class="overlay" hidden>
+  <div class="card don">
+    <h1 data-t="don.title"></h1>
+    <p data-t="don.text"></p>
+    <div class="dgrid">
+      <button class="dpick" data-via="bmc"><b>Buy Me a Coffee</b><small data-t="don.bmc.text"></small></button>
+      <button class="dpick" data-via="github"><b>GitHub Sponsors</b><small></small></button>
+    </div>
+    <div class="wbtns"><span class="sp"></span><button class="ghost" id="donate-close" data-t="lic.close"></button></div>
+  </div>
+</div>
+
 <div id="licenses" class="overlay" hidden>
   <div class="card lic">
     <h1 data-t="lic.title"></h1>
