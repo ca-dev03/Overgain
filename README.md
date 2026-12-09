@@ -5,6 +5,7 @@ live metering and dynamics (noise gate, auto level, compressor, limiter) — wit
 devices. Processing runs inside Equalizer APO (bundled, GPL v2, see `engine-setup/NOTICE.txt`)
 through Overgain's own VST2 plugin; the app is a tray-resident control panel.
 
+**Website:** [overgain.ca-dev.workers.dev](https://overgain.ca-dev.workers.dev)  
 **Download:** [latest release](https://github.com/ca-dev03/Overgain/releases/latest) (`OvergainSetup.exe`,
 Windows 10/11 64-bit). Windows may warn that the publisher is unknown (the setup is not code-signed
 yet): choose "More info" → "Run anyway".

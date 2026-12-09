@@ -1,0 +1,77 @@
+# Builds OvergainSetup.exe from this repository on every push and pull request.
+# A tag "v<version>" (matching <Version> in Overgain.csproj) also creates a draft GitHub release
+# with the setup and its update manifest attached; publish the draft by hand after a test install.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Plugin
+        shell: cmd
+        run: plugin\build.bat
+
+      - name: Plugin signal checks
+        shell: cmd
+        run: plugin\build\test_host.exe
+
+      - name: Engine helper
+        shell: cmd
+        run: engine-setup\build.bat
+
+      - name: Setup exe
+        shell: pwsh
+        run: ./build-setup.ps1 -Repo '${{ github.repository }}'
+
+      - name: Tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = (Get-Content dist/latest.json | ConvertFrom-Json).version
+          if ("v$version" -ne '${{ github.ref_name }}') { throw "tag ${{ github.ref_name }} does not match app version $version" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OvergainSetup
+          path: |
+            dist/OvergainSetup.exe
+            dist/latest.json
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: OvergainSetup
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(sha256sum OvergainSetup.exe | cut -d' ' -f1)
+          gh release create '${{ github.ref_name }}' OvergainSetup.exe latest.json \
+            --repo '${{ github.repository }}' --draft --title 'Overgain ${{ github.ref_name }}' \
+            --notes "Built by GitHub Actions from ${{ github.sha }}.
+
+          SHA-256 \`OvergainSetup.exe\`: \`$sha\`"
