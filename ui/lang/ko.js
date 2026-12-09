@@ -41,6 +41,7 @@ I18N["ko"] = {
   'gen.auto': 'Windows 시작 시', 'auto.off': '실행하지 않음', 'auto.background': '백그라운드로 실행', 'auto.window': '대시보드를 열고 실행',
   'gen.bg': '창을 닫아도 트레이에서 계속 동작합니다. 완전히 끄려면 트레이 아이콘을 우클릭하세요.',
   'gen.title': '일반', 'gen.lang': '언어', 'gen.rerun': '초기 설정 다시 실행',
+  'gen.theme': '테마', 'theme.sky': '하늘', 'theme.ember': '앰버', 'theme.lavender': '라벤더', 'theme.mono': '모노',
   'about.title': '정보', 'about.support': '후원하기 (Buy Me a Coffee)',
   'about.text': '무료 오픈소스입니다. 도움이 됐다면 후원으로 응원해 주세요.',
   'setup.dev.title': '사용할 장치',

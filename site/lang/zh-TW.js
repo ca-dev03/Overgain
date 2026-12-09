@@ -99,5 +99,6 @@ SITE["zh-TW"] = {
   "say.max": "Windows 音量已達最大",
   "say.boost": "Overgain 增幅",
   "soon": "即將推出",
+  "theme": "切換主題",
   "lang": "語言",
 };

@@ -99,5 +99,6 @@ SITE["de"] = {
   "say.max": "Windows-Lautstärke auf Maximum",
   "say.boost": "Overgain-Boost",
   "soon": "Demnächst",
+  "theme": "Design wechseln",
   "lang": "Sprache",
 };

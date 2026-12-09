@@ -41,6 +41,7 @@ I18N["ja"] = {
   'gen.auto': 'Windows の起動時', 'auto.off': '起動しない', 'auto.background': 'バックグラウンドで起動', 'auto.window': '起動してダッシュボードを開く',
   'gen.bg': 'ウィンドウを閉じても Overgain はトレイで動作し続けます。終了するにはトレイアイコンを右クリックします。',
   'gen.title': '全般', 'gen.lang': '言語', 'gen.rerun': '初期設定をもう一度実行',
+  'gen.theme': 'テーマ', 'theme.sky': 'スカイ', 'theme.ember': 'アンバー', 'theme.lavender': 'ラベンダー', 'theme.mono': 'モノ',
   'about.title': 'バージョン情報', 'about.support': '支援する (Buy Me a Coffee)',
   'about.text': '無料のオープンソースです。役に立ったら支援をご検討ください。',
   'setup.dev.title': 'デバイス',

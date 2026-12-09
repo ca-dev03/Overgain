@@ -41,6 +41,7 @@ I18N["pt-BR"] = {
   'gen.auto': 'Ao iniciar o Windows', 'auto.off': 'Não iniciar', 'auto.background': 'Iniciar em segundo plano', 'auto.window': 'Iniciar e abrir o painel',
   'gen.bg': 'Ao fechar a janela, o Overgain continua na bandeja. Clique com o botão direito no ícone da bandeja para sair.',
   'gen.title': 'Geral', 'gen.lang': 'Idioma', 'gen.rerun': 'Executar a configuração inicial de novo',
+  'gen.theme': 'Tema', 'theme.sky': 'Céu', 'theme.ember': 'Âmbar', 'theme.lavender': 'Lavanda', 'theme.mono': 'Mono',
   'about.title': 'Sobre', 'about.support': 'Apoiar (Buy Me a Coffee)',
   'about.text': 'Gratuito e de código aberto. Se for útil para você, considere apoiar.',
   'setup.dev.title': 'Dispositivos',

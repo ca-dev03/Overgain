@@ -99,5 +99,6 @@ SITE["ja"] = {
   "say.max": "Windows の音量が最大",
   "say.boost": "Overgain のブースト",
   "soon": "準備中",
+  "theme": "テーマを切り替え",
   "lang": "言語",
 };

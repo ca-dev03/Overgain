@@ -41,6 +41,7 @@ I18N["en"] = {
   'gen.auto': 'When Windows starts', 'auto.off': 'Do not start', 'auto.background': 'Start in the background', 'auto.window': 'Start and open the dashboard',
   'gen.bg': 'Closing the window keeps Overgain running in the tray. Right-click the tray icon to quit.',
   'gen.title': 'General', 'gen.lang': 'Language', 'gen.rerun': 'Run first-time setup again',
+  'gen.theme': 'Theme', 'theme.sky': 'Sky', 'theme.ember': 'Ember', 'theme.lavender': 'Lavender', 'theme.mono': 'Mono',
   'about.title': 'About', 'about.support': 'Support (Buy Me a Coffee)',
   'about.text': 'Free and open source. If it helps you, consider supporting it.',
   'setup.dev.title': 'Devices',

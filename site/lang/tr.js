@@ -99,5 +99,6 @@ SITE["tr"] = {
   "say.max": "Windows ses düzeyi en yüksekte",
   "say.boost": "Overgain yükseltmesi",
   "soon": "Yakında",
+  "theme": "Temayı değiştir",
   "lang": "Dil",
 };

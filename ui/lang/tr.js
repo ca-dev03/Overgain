@@ -41,6 +41,7 @@ I18N["tr"] = {
   "gen.auto": "Windows başladığında", "auto.off": "Başlatma", "auto.background": "Arka planda başlat", "auto.window": "Başlat ve panoyu aç",
   "gen.bg": "Pencere kapatılınca Overgain sistem tepsisinde çalışmayı sürdürür. Çıkmak için tepsi simgesine sağ tıklayın.",
   "gen.title": "Genel", "gen.lang": "Dil", "gen.rerun": "İlk kurulumu yeniden çalıştır",
+  "gen.theme": "Tema", "theme.sky": "Gök", "theme.ember": "Kehribar", "theme.lavender": "Lavanta", "theme.mono": "Mono",
   "about.title": "Hakkında", "about.support": "Destek ol (Buy Me a Coffee)",
   "about.text": "Ücretsiz ve açık kaynak. İşinize yarıyorsa desteklemeyi düşünebilirsiniz.",
   "setup.dev.title": "Cihazlar",

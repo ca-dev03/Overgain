@@ -99,5 +99,6 @@ SITE["ru"] = {
   "say.max": "Громкость Windows на максимуме",
   "say.boost": "Усиление Overgain",
   "soon": "Скоро",
+  "theme": "Сменить тему",
   "lang": "Язык",
 };

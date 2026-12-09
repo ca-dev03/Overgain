@@ -99,5 +99,6 @@ SITE["en"] = {
   "say.max": "Windows volume at maximum",
   "say.boost": "Overgain boost",
   "soon": "Coming soon",
+  "theme": "Change theme",
   "lang": "Language",
 };

@@ -83,6 +83,8 @@ sealed class AppState
     public string Autostart { get; set; } = "off";
     /// <summary>UI language ("ko"/"en"); null until chosen in the first-run setup.</summary>
     public string? Lang { get; set; }
+    /// <summary>Colour theme id ("sky", "ember", "lavender", "mono"); null = the default, "sky". See Theme.cs.</summary>
+    public string? Theme { get; set; }
     /// <summary>False until the first-run setup (language, devices, engine) has been completed.</summary>
     public bool SetupDone { get; set; }
     /// <summary>Check for a new version once a day (sends only the app version).</summary>

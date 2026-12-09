@@ -5,10 +5,14 @@
   --text: #ecebe8;
   --mute: #8b8985;
   --dim: #55534f;
-  --acc: #dfa06e;
-  --ok: #43c383;
-  --bad: #ef5350;
 }
+
+/* Themes (Settings > General). "sky" is the default; the Settings cards
+   (.tcard) carry their own theme so each previews itself. Keep TrayFlyout/Program colours (Theme.cs) in step. */
+:root, :root[data-theme=sky], .tcard[data-theme=sky] { --acc: #8ccfff; --ok: #3d7ee6; --bad: #ffffff; --c-comp: #b8c7d9; --c-agc: #9a9a9a; }
+:root[data-theme=ember], .tcard[data-theme=ember] { --acc: #dfa06e; --ok: #43c383; --bad: #ef5350; --c-comp: #8ab4f8; --c-agc: #b39ddb; }
+:root[data-theme=lavender], .tcard[data-theme=lavender] { --acc: #c4b0ff; --ok: #7a5cf0; --bad: #ffffff; --c-comp: #ddd3f7; --c-agc: #9a9a9a; }
+:root[data-theme=mono], .tcard[data-theme=mono] { --acc: #ededed; --ok: #9a9a9a; --bad: #ff7a6b; --c-comp: #c8c8c8; --c-agc: #707070; }
 
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; user-select: none; }
@@ -212,6 +216,19 @@ select:focus { outline: none; border-color: var(--mute); }
 .genrow select { width: 160px; margin: 0; }
 .genrow > span { min-width: 120px; }
 .genrow #autostart { width: 340px; max-width: 100%; }
+.themerow { align-items: flex-start; }
+.themerow > span { padding-top: 6px; }
+.tcards { display: grid; grid-template-columns: repeat(4, 132px); gap: 10px; }
+.tcard { padding: 6px 6px 8px; border: 1px solid var(--line2); color: var(--mute); font-size: 12px; display: flex; flex-direction: column; gap: 6px; text-align: left; transition: border-color .15s, color .15s; }
+.tcard:hover { border-color: var(--mute); color: var(--text); }
+.tcard.on { border-color: var(--acc); color: var(--acc); }
+.tcard svg { display: block; width: 100%; height: auto; }
+.tcard svg path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tcard .tbg { fill: var(--bg); stroke: var(--line); }
+.tcard .tg { stroke: var(--line2); }
+.tcard .ta { stroke: var(--acc); }
+.tcard .tb { stroke: var(--bad); stroke-width: 1.5; }
+.tcard .ti { stroke: var(--ok); stroke-width: 2; }
 .genrow .ghost { margin: 0 0 0 auto; }
 
 /* ---------- first-run setup ---------- */
@@ -307,9 +324,9 @@ select {
 .hint.retry, .devhint.retry { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: currentColor; }
 
 /* ---------- engine problem on a dashboard side ---------- */
-.col.bad .label { color: #ef5350; border-bottom-color: rgba(239, 83, 80, .45); }
-.col.bad .g-val { stroke: #ef5350; }
-.fault { display: block; margin-top: 8px; color: #ef5350; font-size: 12px; text-align: left; cursor: pointer; }
+.col.bad .label { color: var(--bad); border-bottom-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.col.bad .g-val { stroke: var(--bad); }
+.fault { display: block; margin-top: 8px; color: var(--bad); font-size: 12px; text-align: left; cursor: pointer; }
 .fault::after { content: " ›"; }
 .fault:hover { text-decoration: underline; text-underline-offset: 3px; }
 #engine { cursor: pointer; }
@@ -337,7 +354,7 @@ select {
 .dpick { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 22px 20px; border: 1px solid var(--line2); text-align: left; color: var(--text); transition: border-color .15s, background .15s; }
 .dpick b { font-weight: 300; font-size: 17px; }
 .dpick small { color: var(--mute); font-size: 12px; }
-.dpick:hover:not(:disabled) { border-color: var(--acc); background: rgba(223, 160, 110, .06); }
+.dpick:hover:not(:disabled) { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 6%, transparent); }
 .dpick:disabled { opacity: .45; cursor: default; }
 
 /* ---------- updates (Settings > 정보) ---------- */
@@ -345,7 +362,7 @@ select {
 #upd-ver { color: var(--text); }
 #upd-status { color: var(--mute); font-size: 12px; }
 #upd-status.acc { color: var(--acc); }
-#upd-status.bad { color: #ef5350; }
+#upd-status.bad { color: var(--bad); }
 .upd .ghost { margin: 0; }
 .upd #upd-check { margin-left: auto; }
 #upd-auto-row { margin: 4px 0 14px; }

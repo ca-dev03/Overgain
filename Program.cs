@@ -254,12 +254,14 @@ sealed class MainForm : Form
     {
         bool unhooked = new[] { audio.Resolve(DataFlow.Render, state.Output.DeviceId), audio.Resolve(DataFlow.Capture, state.Input.DeviceId) }
             .Select(d => AudioHub.GuidOf(d?.ID)).OfType<string>().Any(g => !engine.Hooked.Contains(g));
-        return !engine.Installed ? (L.T("st.none"), Color.FromArgb(239, 83, 80))
+        var pal = Theme.Of(state.Theme);
+        Color bad = pal.Bad, ok = pal.Ok;
+        return !engine.Installed ? (L.T("st.none"), bad)
             : setupBusy ? (L.T("st.busy"), Color.FromArgb(139, 137, 133))
             : engine.PluginStale ? (L.T("st.stale"), Color.FromArgb(255, 146, 51))
             : unhooked ? (L.T("st.unhooked"), Color.FromArgb(255, 146, 51))
             : !state.Enabled ? (L.T("st.off"), Color.FromArgb(139, 137, 133))
-            : (L.T("st.run"), Color.FromArgb(67, 195, 131));
+            : (L.T("st.run"), ok);
     }
 
     /// <summary>

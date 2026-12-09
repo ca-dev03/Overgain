@@ -41,6 +41,7 @@ I18N["de"] = {
   'gen.auto': 'Beim Windows-Start', 'auto.off': 'Nicht starten', 'auto.background': 'Im Hintergrund starten', 'auto.window': 'Starten und Dashboard öffnen',
   'gen.bg': 'Nach dem Schließen des Fensters läuft Overgain im Infobereich weiter. Zum Beenden mit der rechten Maustaste auf das Symbol im Infobereich klicken.',
   'gen.title': 'Allgemein', 'gen.lang': 'Sprache', 'gen.rerun': 'Ersteinrichtung erneut ausführen',
+  'gen.theme': 'Design', 'theme.sky': 'Himmel', 'theme.ember': 'Bernstein', 'theme.lavender': 'Lavendel', 'theme.mono': 'Mono',
   'about.title': 'Info', 'about.support': 'Unterstützen (Buy Me a Coffee)',
   'about.text': 'Kostenlos und Open Source. Wenn es Ihnen hilft, können Sie das Projekt unterstützen.',
   'setup.dev.title': 'Geräte',

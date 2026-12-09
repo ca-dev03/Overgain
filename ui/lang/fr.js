@@ -41,6 +41,7 @@ I18N["fr"] = {
   "gen.auto": "Au démarrage de Windows", "auto.off": "Ne pas démarrer", "auto.background": "Démarrer en arrière-plan", "auto.window": "Démarrer et ouvrir le tableau de bord",
   "gen.bg": "Si vous fermez la fenêtre, Overgain reste actif dans la zone de notification. Pour quitter, cliquez avec le bouton droit sur son icône.",
   "gen.title": "Général", "gen.lang": "Langue", "gen.rerun": "Relancer la configuration initiale",
+  "gen.theme": "Thème", "theme.sky": "Ciel", "theme.ember": "Ambre", "theme.lavender": "Lavande", "theme.mono": "Mono",
   "about.title": "À propos", "about.support": "Soutenir (Buy Me a Coffee)",
   "about.text": "Gratuit et open source. S'il vous est utile, vous pouvez le soutenir.",
   "setup.dev.title": "Périphériques",

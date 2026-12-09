@@ -41,6 +41,7 @@ I18N["it"] = {
   'gen.auto': "All'avvio di Windows", 'auto.off': "Non avviare", 'auto.background': "Avvia in background", 'auto.window': "Avvia e apri la dashboard",
   'gen.bg': "Chiudendo la finestra, Overgain resta attivo nell'area di notifica. Per uscire, clic destro sull'icona.",
   'gen.title': "Generale", 'gen.lang': "Lingua", 'gen.rerun': "Ripeti la configurazione iniziale",
+  'gen.theme': 'Tema', 'theme.sky': 'Cielo', 'theme.ember': 'Ambra', 'theme.lavender': 'Lavanda', 'theme.mono': 'Mono',
   'about.title': "Informazioni", 'about.support': "Sostieni (Buy Me a Coffee)",
   'about.text': "Gratuito e open source. Se è utile, è possibile sostenerlo.",
   'setup.dev.title': "Dispositivi",

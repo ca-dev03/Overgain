@@ -18,7 +18,7 @@ sealed class TrayFlyout : Form
 
     static readonly Color Bg = Color.FromArgb(10, 10, 10), Raised = Color.FromArgb(30, 29, 28), Line = Color.FromArgb(34, 33, 32),
         Line2 = Color.FromArgb(58, 56, 54), Text_ = Color.FromArgb(232, 230, 226), Mute = Color.FromArgb(139, 137, 133),
-        Dim = Color.FromArgb(85, 83, 79), Accent = Logo.Accent, Ok = Color.FromArgb(67, 195, 131);
+        Dim = Color.FromArgb(85, 83, 79);
     static readonly RectangleF ToggleHit = new(Pad - 8, Footer + 12, 160, 40), OpenRect = new(W - Pad - 116, Footer + 16, 116, 32);
 
     readonly Func<AppState> state;
@@ -147,7 +147,8 @@ sealed class TrayFlyout : Form
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
         // Processing off: same monochrome look as the dashboard.
-        Color accent = Mix(Mute, Accent, togT), ok = Mix(Mute, Ok, togT);
+        var pal = Theme.Of(state().Theme);
+        Color accent = Mix(Mute, pal.Accent, togT), ok = Mix(Mute, pal.Ok, togT);
         using var mid = new StringFormat { LineAlignment = StringAlignment.Center };
         using var midRight = new StringFormat { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Far };
         using var centre = new StringFormat { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Center };

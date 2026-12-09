@@ -10,7 +10,7 @@ namespace Overgain;
 /// </summary>
 static class Logo
 {
-    public static readonly Color Accent = Color.FromArgb(223, 160, 110), Light = Color.FromArgb(232, 230, 226),
+    public static readonly Color Accent = Color.FromArgb(140, 207, 255), Light = Color.FromArgb(232, 230, 226),
         Plate = Color.FromArgb(10, 10, 10), PlateEdge = Color.FromArgb(58, 56, 54);
 
     // Degrees, clockwise from 3 o'clock: the gauge runs 135 -> 405 with its gap at the bottom.

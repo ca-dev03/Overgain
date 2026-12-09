@@ -5,11 +5,25 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const host = window.chrome?.webview;
 const send = m => host?.postMessage(m);
 
-// state key -> meter key / colour
+// state key -> meter key / colour (colours follow the theme, see setTheme)
 const CH = {
-  output: { key: 'out', color: '#dfa06e' },
-  input: { key: 'in', color: '#43c383' },
+  output: { key: 'out', color: '' },
+  input: { key: 'in', color: '' },
 };
+// Colour themes (palettes in app.css); the first is the default. Names: i18n "theme.<id>".
+const THEMES = ['sky', 'ember', 'lavender', 'mono'];
+const themeOf = s => THEMES.includes(s?.theme) ? s.theme : THEMES[0];
+// Theme colours for the canvases, read from the CSS variables (#rrggbb, so alpha can be appended).
+const PAL = {};
+function setTheme(theme) {
+  document.documentElement.dataset.theme = THEMES.includes(theme) ? theme : THEMES[0];
+  $$('#theme .tcard').forEach(c => { const on = c.dataset.theme === document.documentElement.dataset.theme; c.classList.toggle('on', on); c.setAttribute('aria-checked', on); });
+  const cs = getComputedStyle(document.documentElement);
+  for (const v of ['--acc', '--ok', '--bad', '--mute', '--c-comp', '--c-agc']) PAL[v] = cs.getPropertyValue(v).trim();
+  CH.output.color = PAL['--acc'];
+  CH.input.color = PAL['--ok'];
+  if (S) drawEq();
+}
 const BOOST = { min: -20, max: 30 };
 const CLIP_DB = -0.1, FLOOR_DB = -60;
 
@@ -373,12 +387,12 @@ function drawSpec(cv, ch) {
 // Each enabled stage draws the level it acts at, so you can see the signal against it.
 const HIST_N = 300, HIST_FLOOR = -80;
 const hist = { out: [], in: [] }; // frames { pre, post, voice }
-const HIST_LINES = [ // [stage, state field, i18n key, colour, dashed]
-  ['lim', 'ceiling', 'h.lim', '#ef5350', false],
-  ['comp', 'threshold', 'h.comp', '#8ab4f8', true],
-  ['agc', 'target', 'h.agc', '#b39ddb', true],
-  ['gate', 'open', 'h.gate', '#dfa06e', true],
-  ['gate', 'close', 'h.gateclose', '#8b8985', true],
+const HIST_LINES = [ // [stage, state field, i18n key, colour (theme variable), dashed]
+  ['lim', 'ceiling', 'h.lim', '--bad', false],
+  ['comp', 'threshold', 'h.comp', '--c-comp', true],
+  ['agc', 'target', 'h.agc', '--c-agc', true],
+  ['gate', 'open', 'h.gate', '--acc', true],
+  ['gate', 'close', 'h.gateclose', '--mute', true],
 ];
 function drawHist(cv, ch) {
   const f = fit(cv); if (!f) return;
@@ -390,7 +404,7 @@ function drawHist(cv, ch) {
     g.fillStyle = '#55534f'; g.textAlign = 'left'; g.fillText(db, 4, y(db) - 7);
   }
   // voice detected: thin strip along the bottom
-  g.fillStyle = '#43c38388';
+  g.fillStyle = PAL['--ok'] + '88';
   frames.forEach((fr, i) => { if (fr.voice) g.fillRect(x(i), h - 3, w / HIST_N + 1, 3); });
 
   const trace = (key, stroke, fill) => {
@@ -417,8 +431,9 @@ function drawHist(cv, ch) {
 function drawThresholds(g, c, w, y) {
   let lx = w - 6;
   g.font = '10px "Segoe UI"'; g.textAlign = 'right'; g.textBaseline = 'middle';
-  for (const [stage, field, key, color, dashed] of HIST_LINES) {
+  for (const [stage, field, key, colorVar, dashed] of HIST_LINES) {
     if (!c[stage].on) continue;
+    const color = PAL[colorVar];
     const yy = y(c[stage][field]);
     g.strokeStyle = color; g.lineWidth = 1; g.setLineDash(dashed ? [5, 4] : []);
     g.beginPath(); g.moveTo(0, yy); g.lineTo(w, yy); g.stroke(); g.setLineDash([]);
@@ -528,6 +543,7 @@ function init(msg) {
     `<label class="band"><em></em><input type="range" min="-12" max="12" step="0.5" data-i="${i}">` +
     `<span>${f >= 1000 ? f / 1000 + 'k' : f}</span></label>`).join('');
   setLang(S.lang || (navigator.languages || [navigator.language]).map(matchLang).find(Boolean) || 'en');
+  setTheme(themeOf(S));
   render();
   if (!S.setupDone && $('#setup').hidden) showSetup(0);
   if (setupWait && !E.busy) { setupWait = false; if (!E.error) showSetup(3); }
@@ -542,6 +558,12 @@ function setLang(lang) {
     const have = Object.entries(LANGS).filter(([c]) => I18N[c]);
     $('#lang').innerHTML = have.map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
     $('#setup .langs').innerHTML = have.map(([c, n]) => `<button class="ghost lang" data-lang="${c}">${n}</button>`).join('');
+    $('#theme').innerHTML = THEMES.map(id =>
+      `<button class="tcard" role="radio" data-theme="${id}">` +
+      `<svg viewBox="0 0 120 64" aria-hidden="true"><rect class="tbg" x="0.5" y="0.5" width="119" height="63"/>` +
+      `<path class="tg" d="M14 46 A20 20 0 1 1 50 46"/><path class="ta" d="M14 46 A20 20 0 0 1 42 19.96"/>` +
+      `<path class="tb" d="M64 16 H110"/><path class="ti" d="M64 48 L72 34 L80 42 L88 26 L96 38 L104 30 L110 36"/></svg>` +
+      `<span data-t="theme.${id}"></span></button>`).join('');
   }
   builtLang = LANG;
   document.documentElement.lang = LANG;
@@ -731,6 +753,11 @@ document.addEventListener('input', e => {
   }
   else return;
   commit();
+});
+$('#theme').addEventListener('click', e => {
+  const card = e.target.closest('.tcard');
+  if (!card) return;
+  S.theme = card.dataset.theme; setTheme(S.theme); commit();
 });
 document.addEventListener('change', e => {
   if (e.target.classList.contains('autosel')) { S.autostart = e.target.value; commit(); return; }

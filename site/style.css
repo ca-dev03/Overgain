@@ -6,8 +6,6 @@
   --text: #ecebe8;
   --mute: #8b8985;
   --dim: #55534f;
-  --acc: #dfa06e;
-  --ok: #43c383;
   --pad: clamp(20px, 5vw, 72px);
   --wide: 1240px;
   color-scheme: dark;
@@ -98,7 +96,7 @@ em { font-style: normal; color: var(--acc); }
 .bar { position: relative; height: 2px; background: var(--line2); }
 .bar i { position: absolute; top: -1px; height: 4px; left: 0; transform-origin: left; }
 .bar .fill { width: 100%; background: var(--ok); transform: scaleX(var(--fill)); }
-.bar .over { left: 25%; width: 100%; background: var(--acc); transform: scaleX(var(--over)); box-shadow: 0 0 28px rgba(223, 160, 110, .55); }
+.bar .over { left: 25%; width: 100%; background: var(--acc); transform: scaleX(var(--over)); box-shadow: 0 0 28px color-mix(in srgb, var(--acc) 55%, transparent); }
 .limit { position: absolute; left: 25%; top: -22px; bottom: -22px; width: 1px; background: var(--text); }
 .limit em { position: absolute; left: 10px; top: -6px; white-space: nowrap; color: var(--text); font-size: 12px; letter-spacing: .06em; }
 .stage.atlimit .limit { background: var(--acc); }
@@ -177,7 +175,7 @@ figcaption { margin-top: 14px; color: var(--mute); font-size: 14px; }
 /* ---------- open source ---------- */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .card { display: flex; flex-direction: column; gap: 10px; padding: 28px 26px 24px; border: 1px solid var(--line2); min-height: 220px; transition: border-color .15s, background .15s, opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
-a.card:not(.soon):hover { border-color: var(--acc); background: rgba(223, 160, 110, .05); }
+a.card:not(.soon):hover { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 5%, transparent); }
 .card p { color: var(--mute); font-size: 15px; }
 .go { margin-top: auto; font-size: 14px; color: var(--acc); }
 .go::after { content: " →"; }
@@ -244,7 +242,19 @@ a.card:not(.soon):hover { border-color: var(--acc); background: rgba(223, 160, 1
 .langsel:hover { color: var(--text); border-color: var(--mute); }
 .langsel option { background: var(--bg); color: var(--text); }
 .top > * { flex: none; white-space: nowrap; }
+
+/* ---------- themes: the app's palettes (ui/app.css); the header button cycles through them ---------- */
+:root, [data-theme=sky] { --acc: #8ccfff; --ok: #3d7ee6; }
+[data-theme=ember] { --acc: #dfa06e; --ok: #43c383; }
+[data-theme=lavender] { --acc: #c4b0ff; --ok: #7a5cf0; }
+[data-theme=mono] { --acc: #ededed; --ok: #9a9a9a; }
+.themesel { display: inline-flex; align-items: center; gap: 3px; height: 36px; padding: 0 10px; background: none; border: 1px solid var(--line2); cursor: pointer; }
+.themesel:hover { border-color: var(--mute); }
+.themesel i { width: 10px; height: 10px; border-radius: 50%; background: var(--acc); }
+.themesel i + i { background: var(--ok); }
 @media (max-width: 520px) {
   .langsel { width: 104px; padding: 0 8px; text-overflow: ellipsis; }
   .top .btn.small { padding: 0 12px; }
+  .top { gap: 10px; }
+  .brand b { display: none; }
 }

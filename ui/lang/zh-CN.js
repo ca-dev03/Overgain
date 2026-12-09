@@ -41,6 +41,7 @@ I18N["zh-CN"] = {
   'gen.auto': 'Windows 启动时', 'auto.off': '不启动', 'auto.background': '在后台启动', 'auto.window': '启动并打开仪表板',
   'gen.bg': '关闭窗口后 Overgain 仍在托盘中运行。要退出，请右键单击托盘图标。',
   'gen.title': '常规', 'gen.lang': '语言', 'gen.rerun': '重新运行初始设置',
+  'gen.theme': '主题', 'theme.sky': '天空', 'theme.ember': '琥珀', 'theme.lavender': '薰衣草', 'theme.mono': '黑白',
   'about.title': '关于', 'about.support': '赞助（Buy Me a Coffee）',
   'about.text': '免费的开源软件。如果对你有帮助，欢迎赞助支持。',
   'setup.dev.title': '设备',

@@ -41,6 +41,20 @@ function setLang(code, remember) {
   if (typeof scene === 'function' && sceneReady) scene();
 }
 let sceneReady = false;
+
+/* ---------- theme: the app's palettes (style.css), remembered like the language ---------- */
+const THEMES = ['sky', 'ember', 'lavender', 'mono'];
+const themeBtn = document.getElementById('theme');
+function setTheme(id, remember) {
+  if (!THEMES.includes(id)) id = THEMES[0];
+  document.documentElement.dataset.theme = id;
+  if (remember) try { localStorage.setItem('theme', id); } catch { }
+}
+themeBtn.addEventListener('click', () =>
+  setTheme(THEMES[(THEMES.indexOf(document.documentElement.dataset.theme) + 1) % THEMES.length], true));
+let savedTheme = null;
+try { savedTheme = localStorage.getItem('theme'); } catch { }
+setTheme(savedTheme, false);
 const picker = document.getElementById('lang');
 picker.innerHTML = Object.entries(LANGS).filter(([c]) => SITE[c]).map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
 picker.addEventListener('change', () => setLang(picker.value, true));

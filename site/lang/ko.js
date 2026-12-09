@@ -99,5 +99,6 @@ SITE["ko"] = {
   "say.max": "Windows 볼륨 최대",
   "say.boost": "Overgain 부스트",
   "soon": "준비 중",
+  "theme": "테마 바꾸기",
   "lang": "언어",
 };

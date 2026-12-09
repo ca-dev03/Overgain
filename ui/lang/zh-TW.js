@@ -41,6 +41,7 @@ I18N["zh-TW"] = {
   'gen.auto': 'Windows 啟動時', 'auto.off': '不啟動', 'auto.background': '在背景啟動', 'auto.window': '啟動並開啟儀表板',
   'gen.bg': '關閉視窗後 Overgain 仍會在系統匣中執行。若要結束，請以滑鼠右鍵按一下系統匣圖示。',
   'gen.title': '一般', 'gen.lang': '語言', 'gen.rerun': '重新執行初始設定',
+  'gen.theme': '主題', 'theme.sky': '天空', 'theme.ember': '琥珀', 'theme.lavender': '薰衣草', 'theme.mono': '黑白',
   'about.title': '關於', 'about.support': '贊助（Buy Me a Coffee）',
   'about.text': '免費的開放原始碼軟體。如果對您有幫助，歡迎贊助支持。',
   'setup.dev.title': '裝置',
