@@ -52,7 +52,6 @@ static class Installer
     static bool HasPayload => typeof(Installer).Assembly.GetManifestResourceInfo(Payload) != null;
     static bool Same(string a, string b) => string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
     static bool IsInstalledCopy => Same(AppContext.BaseDirectory, InstallDir);
-    internal static bool En => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "ko";
     internal static string Version => typeof(Installer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "1.0";
 
     /// <summary>True when this run should install instead of starting the app.</summary>
@@ -84,7 +83,7 @@ static class Installer
             }
             catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
         }
-        using var form = new SetupForm(En, Version, InstallDir, Install);
+        using var form = new SetupForm(Version, InstallDir, Install);
         Application.Run(form);
         if (form.Done && TestRoot == null && !args.Contains(Child)) Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true });
         return form.Done ? 0 : 1;
@@ -169,14 +168,12 @@ static class Installer
     public static int Uninstall(string[] args)
     {
         if (!IsInstalledCopy) return 1;
-        bool en = En, silent = args.Contains("--silent"), engine = args.Contains("--with-engine");
-        if (!silent && MessageBox.Show(en ? "Remove Overgain from this PC?" : "이 PC에서 Overgain을 제거할까요?", "Overgain",
+        bool silent = args.Contains("--silent"), engine = args.Contains("--with-engine");
+        if (!silent && MessageBox.Show(L.T("un.confirm"), "Overgain",
                 MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return 1;
         // The audio engine keeps working without the app; only take out the one this app installed, and only if wanted.
         if (!silent && TestRoot == null && EngineSetup.Owned) engine = MessageBox.Show(
-                en ? "Also remove the audio engine (Equalizer APO)?\nBoost, EQ and dynamics stop working without it."
-                   : "오디오 엔진(Equalizer APO)도 제거할까요?\n제거하면 부스트·EQ·다이내믹스가 멈춥니다.",
-                "Overgain", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+                L.T("un.engine"), "Overgain", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
         if (TestRoot == null)
         {
             // This user's own traces, removed before elevating (the elevated copy may be another account).
@@ -201,7 +198,7 @@ sealed class SetupForm : Form
 {
     static readonly Color Bg = Color.FromArgb(10, 10, 10), Line2 = Color.FromArgb(58, 56, 54), Text_ = Color.FromArgb(232, 230, 226), Mute = Color.FromArgb(139, 137, 133);
 
-    readonly bool en, runtime = WebViewRuntime.Present;
+    readonly bool runtime = WebViewRuntime.Present;
     readonly string version, dir;
     readonly Action<Action<double>?> install;
     readonly Button go = new(), cancel = new();
@@ -209,10 +206,10 @@ sealed class SetupForm : Form
     string? error;
     public bool Done { get; private set; }
 
-    public SetupForm(bool en, string version, string dir, Action<Action<double>?> install)
+    public SetupForm(string version, string dir, Action<Action<double>?> install)
     {
-        (this.en, this.version, this.dir, this.install) = (en, version, dir, install);
-        Text = en ? "Overgain Setup" : "Overgain 설치";
+        (this.version, this.dir, this.install) = (version, dir, install);
+        Text = L.T("setup.title");
         Icon = Logo.Icon(new Size(32, 32));
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -222,8 +219,8 @@ sealed class SetupForm : Form
         BackColor = Bg;
         DoubleBuffered = true;
         Font = new Font("Segoe UI", 9.5f);
-        Style(go, en ? "Install" : "설치", true);
-        Style(cancel, en ? "Cancel" : "취소", false);
+        Style(go, L.T("setup.install"), true);
+        Style(cancel, L.T("setup.cancel"), false);
         go.SetBounds(520 - 36 - 110, 320 - 30 - 34, 110, 34);
         cancel.SetBounds(520 - 36 - 110 - 10 - 96, 320 - 30 - 34, 96, 34);
         go.Click += async (_, _) => await Run();
@@ -280,13 +277,11 @@ sealed class SetupForm : Form
         using var mute = new SolidBrush(Mute);
         g.DrawString("Overgain", title, text, 96, 38);
         g.DrawString(version, small, mute, 100, 76);
-        g.DrawString(en ? "Speaker and mic volume past the device limit, with EQ and dynamics."
-                        : "스피커·마이크 음량을 장치 한계 이상으로. EQ와 다이내믹스 포함.", small, mute, new RectangleF(36, 122, 448, 40));
-        g.DrawString(en ? "Installs to:" : "설치 위치:", small, mute, 36, 168);
+        g.DrawString(L.T("setup.desc"), small, mute, new RectangleF(36, 122, 448, 40));
+        g.DrawString(L.T("setup.dir"), small, mute, 36, 168);
         g.DrawString(dir, small, text, new RectangleF(36, 188, 448, 20), new StringFormat { Trimming = StringTrimming.EllipsisPath, FormatFlags = StringFormatFlags.NoWrap });
         if (error == null && !runtime)
-            g.DrawString(en ? "Also installs Microsoft's WebView2 runtime (needs internet)."
-                            : "Microsoft WebView2 런타임도 함께 설치합니다 (인터넷 필요).", small, mute, new RectangleF(36, 240, 448, 20));
+            g.DrawString(L.T("setup.webview"), small, mute, new RectangleF(36, 240, 448, 20));
         if (error != null) { using var bad = new SolidBrush(Color.FromArgb(239, 83, 80)); g.DrawString(error, small, bad, new RectangleF(36, 214, 448, 36)); }
         if (progress >= 0)
         {

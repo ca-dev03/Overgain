@@ -26,7 +26,6 @@ static class WebViewRuntime
     /// <summary>Downloads and installs the runtime; throws with a text for the user when that fails.</summary>
     public static void Install()
     {
-        bool en = Installer.En;
         var file = Path.Combine(Path.GetTempPath(), $"MicrosoftEdgeWebview2Setup-{Guid.NewGuid():N}.exe");
         try
         {
@@ -39,17 +38,14 @@ static class WebViewRuntime
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException((en ? "Could not download the WebView2 runtime. Check your internet connection. "
-                    : "WebView2 런타임을 내려받지 못했습니다. 인터넷 연결을 확인하세요. ") + $"({ex.Message})");
+                throw new InvalidOperationException($"{L.T("wv.download")} ({ex.Message})");
             }
             if (!SignedByMicrosoft(file))
-                throw new InvalidOperationException(en ? "The downloaded WebView2 installer is not signed by Microsoft, so it was not run."
-                    : "받은 WebView2 설치기에 Microsoft 서명이 없어 실행하지 않았습니다.");
+                throw new InvalidOperationException(L.T("wv.unsigned"));
             using var p = Process.Start(new ProcessStartInfo(file, "/silent /install") { UseShellExecute = false })!;
             if (!p.WaitForExit(TimeSpan.FromMinutes(15))) { try { p.Kill(); } catch { } }
             if (!Present)
-                throw new InvalidOperationException(en ? "Could not install the WebView2 runtime. Install \"WebView2 Runtime\" from microsoft.com, then try again."
-                    : "WebView2 런타임을 설치하지 못했습니다. microsoft.com에서 \"WebView2 Runtime\"을 설치한 뒤 다시 시도하세요.");
+                throw new InvalidOperationException(L.T("wv.failed"));
         }
         finally { try { File.Delete(file); } catch { } }
     }

@@ -130,7 +130,8 @@ function render() {
   for (const ch of Object.keys(CH)) {
     const col = $(`.col[data-ch=${ch}]`), b = S[ch].boostDb, dev = deviceOf(ch);
     $('.num', col).textContent = signed(b);
-    $('.pct', col).textContent = `≈ ${Math.round(100 * 10 ** (b / 20))} %`;
+    // Percent as loudness is heard, not as signal amplitude: +10 dB sounds about twice as loud.
+    $('.pct', col).textContent = `≈ ${Math.round(100 * 2 ** (b / 10))} %`;
     $$('.qsw', col).forEach(q => q.classList.toggle('on', S[ch][q.dataset.key].on));
     for (const el of $$('.qval', col)) {
       const stage = S[ch][el.dataset.key], v = stage[QVAL[el.dataset.key][0]];
@@ -526,7 +527,7 @@ function init(msg) {
   $('#bands').innerHTML = FREQS.map((f, i) =>
     `<label class="band"><em></em><input type="range" min="-12" max="12" step="0.5" data-i="${i}">` +
     `<span>${f >= 1000 ? f / 1000 + 'k' : f}</span></label>`).join('');
-  setLang(S.lang || (navigator.language.startsWith('ko') ? 'ko' : 'en'));
+  setLang(S.lang || (navigator.languages || [navigator.language]).map(matchLang).find(Boolean) || 'en');
   render();
   if (!S.setupDone && $('#setup').hidden) showSetup(0);
   if (setupWait && !E.busy) { setupWait = false; if (!E.error) showSetup(3); }
@@ -535,8 +536,13 @@ function init(msg) {
 // (Re)builds everything that carries text. Safe to call again when the language changes.
 let builtLang = null;
 function setLang(lang) {
-  LANG = I18N[lang] ? lang : 'ko';
+  LANG = I18N[lang] ? lang : 'en';
   if (builtLang === LANG) return;
+  if (!builtLang) { // once: the language lists, each language under its own name
+    const have = Object.entries(LANGS).filter(([c]) => I18N[c]);
+    $('#lang').innerHTML = have.map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
+    $('#setup .langs').innerHTML = have.map(([c, n]) => `<button class="ghost lang" data-lang="${c}">${n}</button>`).join('');
+  }
   builtLang = LANG;
   document.documentElement.lang = LANG;
   $$('[data-t]').forEach(el => el.textContent = t(el.dataset.t));

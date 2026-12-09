@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overgain — Windows용 볼륨 부스터</title>
+<meta name="description" content="스피커와 마이크 음량을 100% 이상으로 올리는 Windows 프로그램. 10밴드 EQ, 노이즈 게이트, 컴프레서, 리미터 포함. 가상 오디오 장치를 쓰지 않습니다. 무료, GPL-3.0.">
+<meta property="og:title" content="Overgain">
+<meta property="og:description" content="스피커와 마이크 음량을 100% 이상으로 올리는 Windows 프로그램. 무료, 오픈소스.">
+<meta property="og:image" content="assets/dashboard.png">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0a'/%3E%3Cg fill='none' stroke-width='7' stroke-linecap='round'%3E%3Cpath stroke='%23ecebe8' d='M17.858 46.142A20 20 0 0 1 43.472 15.617'/%3E%3Cpath stroke='%23dfa06e' d='M50.794 25.160A20 20 0 0 1 46.142 46.142'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Overgain">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="a1" d="M17.858 46.142A20 20 0 0 1 43.472 15.617"/><path class="a2" d="M50.794 25.160A20 20 0 0 1 46.142 46.142"/></svg>
+    <b>OVERGAIN</b>
+  </a>
+  <nav aria-label="페이지" data-t-aria="aria.nav">
+    <a href="#features" data-t="nav.features">기능</a>
+    <a href="#how" data-t="nav.how">동작 방식</a>
+    <a href="#open" data-t="nav.open">오픈소스</a>
+    <a href="#faq" data-t="nav.faq">자주 묻는 질문</a>
+  </nav>
+  <select class="langsel" id="lang" aria-label="언어" data-t-aria="lang"></select>
+  <a class="gh" data-link="repo" href="#download">GitHub</a>
+  <a class="btn small" data-link="download" href="#download" data-t="nav.download">다운로드</a>
+</header>
+
+<main>
+
+<!-- Hero: the page holds still while the meter climbs past the device limit, then lets go. -->
+<section class="track" id="hero">
+  <div class="stage">
+    <div class="intro">
+      <p class="eyebrow" data-t="hero.eyebrow">Windows용 볼륨 부스터</p>
+      <h1>Overgain</h1>
+      <p class="lede" data-t="hero.lede">스피커와 마이크 음량을 100% 이상으로 올립니다. 10밴드 EQ, 노이즈 게이트, 컴프레서, 리미터 포함. 가상 오디오 장치를 쓰지 않습니다.</p>
+      <div class="cta">
+        <a class="btn" data-link="download" href="#download" data-t="cta.download">Windows용 다운로드</a>
+        <a class="btn ghost" data-link="repo" href="#open" data-t="cta.source">소스 보기</a>
+      </div>
+      <p class="meta"><span data-version>v0.1.0</span> · <span data-t="meta.hero">Windows 10/11 64비트 · 무료 · GPL-3.0</span></p>
+    </div>
+
+    <div class="meter" aria-hidden="true">
+      <div class="read"><b id="pct">100</b><i>%</i><span id="db">0.0 dB</span></div>
+      <p class="say" id="say">Windows 볼륨</p>
+      <div class="bar">
+        <i class="fill"></i><i class="over"></i>
+        <span class="limit"><em>100%</em></span>
+      </div>
+      <div class="scale"><span>0</span><span>50</span><span class="at">100</span><span>400</span><span>800%</span></div>
+    </div>
+
+    <figure class="shot">
+      <img src="assets/dashboard.png" alt="Overgain 대시보드: 출력과 입력 부스트 게이지, 실시간 레벨 그래프" data-t-alt="alt.hero" width="2560" height="1600">
+    </figure>
+
+    <p class="scrollhint" aria-hidden="true" data-t="hero.scroll">스크롤</p>
+  </div>
+</section>
+
+<section class="sheet facts">
+  <dl>
+    <div><dt data-t="fact.boost.k">부스트</dt><dd data-t="fact.boost.v">최대 +30 dB</dd></div>
+    <div><dt data-t="fact.target.k">대상</dt><dd data-t="fact.target.v">스피커 · 마이크</dd></div>
+    <div><dt data-t="fact.virtual.k">가상 장치</dt><dd data-t="fact.virtual.v">없음</dd></div>
+    <div><dt data-t="fact.price.k">가격</dt><dd data-t="fact.price.v">무료 · 오픈소스</dd></div>
+  </dl>
+</section>
+
+<section class="sheet chapters" id="features">
+  <header class="sechead"><h2 data-t="nav.features">기능</h2></header>
+
+  <article class="chapter">
+    <div class="stick">
+      <span class="no">01</span>
+      <h3 data-t="fact.boost.k">부스트</h3>
+      <p data-t="f1.text">출력과 입력을 각각 −20 dB에서 +30 dB까지. +10 dB마다 들리는 크기가 약 두 배가 됩니다.</p>
+      <dl class="spec">
+        <div><dt data-t="f1.s1.k">범위</dt><dd>−20 … +30 dB</dd></div>
+        <div><dt data-t="f1.s2.k">보호</dt><dd data-t="f1.s2.v">리미터 기본 켜짐</dd></div>
+        <div><dt data-t="f1.s3.k">표시</dt><dd data-t="f1.s3.v">피크 · RMS · 클립 횟수</dd></div>
+      </dl>
+    </div>
+    <figure><img loading="lazy" src="assets/dashboard.png" alt="대시보드 화면" data-t-alt="alt.dash" width="2560" height="1600"><figcaption data-t="f1.cap">처리 전과 처리 후 레벨이 함께 그려져, 리미터가 어디서 잡아 주는지 바로 보입니다.</figcaption></figure>
+  </article>
+
+  <article class="chapter">
+    <div class="stick">
+      <span class="no">02</span>
+      <h3 data-t="f2.title">10밴드 EQ</h3>
+      <p data-t="f2.text">31 Hz부터 16 kHz까지, 출력과 입력에 따로 적용합니다. 지금 나는 소리의 주파수 분포 위에 곡선이 겹쳐 보입니다.</p>
+      <dl class="spec">
+        <div><dt data-t="f2.s1.k">밴드</dt><dd data-t="f2.s1.v">10개 · ±12 dB</dd></div>
+        <div><dt data-t="f2.s2.k">적용</dt><dd data-t="f2.s2.v">출력 · 입력 각각</dd></div>
+        <div><dt data-t="f2.s3.k">화면</dt><dd data-t="f2.s3.v">실시간 스펙트럼</dd></div>
+      </dl>
+    </div>
+    <figure><img loading="lazy" src="assets/eq.png" alt="EQ 화면" data-t-alt="alt.eq" width="2560" height="1600"><figcaption data-t="f2.cap">가는 선은 지금 나는 소리, 굵은 선은 EQ 곡선입니다.</figcaption></figure>
+  </article>
+
+  <article class="chapter">
+    <div class="stick">
+      <span class="no">03</span>
+      <h3 data-t="f3.title">다이내믹스</h3>
+      <p data-t="f3.text">노이즈 게이트는 말하지 않을 때의 잡음을 막고, 자동 음량과 컴프레서는 음량 차이를 줄이고, 리미터는 상한을 넘는 소리를 막습니다.</p>
+      <dl class="spec">
+        <div><dt data-t="f3.s1.k">노이즈 게이트</dt><dd data-t="f3.s1.v">마이크 기본 켜짐</dd></div>
+        <div><dt data-t="f3.s2.k">자동 음량</dt><dd data-t="f3.s2.v">목표 크기로 맞춤</dd></div>
+        <div><dt data-t="f3.s3.k">컴프레서</dt><dd data-t="f3.s3.v">비율 · 어택 · 릴리즈</dd></div>
+        <div><dt data-t="f3.s4.k">리미터</dt><dd data-t="f3.s4.v">상한 이상 차단</dd></div>
+      </dl>
+    </div>
+    <figure><img loading="lazy" src="assets/dynamics.png" alt="다이내믹스 화면" data-t-alt="alt.dyn" width="2560" height="1600"><figcaption data-t="f3.cap">모든 값에는 추천 기본값이 들어 있고, 한 번에 되돌릴 수 있습니다.</figcaption></figure>
+  </article>
+
+  <article class="chapter">
+    <div class="stick">
+      <span class="no">04</span>
+      <h3 data-t="f4.title">트레이에서 바로</h3>
+      <p data-t="f4.text">창을 닫아도 트레이에 남아 계속 동작합니다. 아이콘을 누르면 부스트와 켜기/끄기만 담은 작은 창이 뜹니다.</p>
+      <dl class="spec">
+        <div><dt data-t="f4.s1.k">왼쪽 클릭</dt><dd data-t="f4.s1.v">빠른 조작</dd></div>
+        <div><dt data-t="f4.s2.k">시작 프로그램</dt><dd data-t="f4.s2.v">선택 사항</dd></div>
+        <div><dt data-t="f4.s3.k">장치 변경</dt><dd data-t="f4.s3.v">자동으로 따라감</dd></div>
+      </dl>
+    </div>
+    <figure class="duo">
+      <img class="tray" loading="lazy" src="assets/tray.png" alt="트레이 빠른 조작 창" data-t-alt="alt.tray" width="340" height="264">
+      <img loading="lazy" src="assets/settings.png" alt="설정 화면" data-t-alt="alt.set" width="2560" height="1600">
+      <figcaption data-t="f4.cap">헤드셋을 꽂아 기본 장치가 바뀌면 엔진도 그 장치로 따라갑니다.</figcaption>
+    </figure>
+  </article>
+</section>
+
+<section class="sheet how" id="how">
+  <header class="sechead"><h2 data-t="nav.how">동작 방식</h2></header>
+  <div class="cols">
+    <div class="prose">
+      <p data-t="how.p1">볼륨·EQ 프로그램 중에는 가상 스피커를 만들고 Windows 기본 장치를 그쪽으로 바꾸는 것이 많습니다. 이 방식은 재부팅 뒤 기본 장치가 바뀌거나 앱마다 출력 장치가 달라지는 문제가 생길 수 있습니다.</p>
+      <p data-t="how.p2">Overgain은 장치를 만들지 않습니다. Windows 오디오 엔진 안에서 실제 장치로 가는 소리를 직접 처리합니다. 이 부분은 오픈소스 <a href="https://sourceforge.net/projects/equalizerapo/" rel="noopener">Equalizer APO</a>가 담당하고, 다이내믹스는 Overgain 자체 플러그인이 처리합니다.</p>
+      <p data-t="how.p3">기본 장치는 바뀌지 않고, 모든 앱의 소리에 똑같이 적용됩니다.</p>
+    </div>
+    <ol class="chain" aria-label="신호 경로" data-t-aria="aria.chain">
+      <li><b data-t="chain.1.k">앱 · 게임 · 브라우저</b><span data-t="chain.1.v">소리 출력</span></li>
+      <li><b data-t="chain.2.k">Windows 오디오 엔진</b><span data-t="chain.2.v">모든 앱의 소리를 합침</span></li>
+      <li class="ours"><b>Overgain</b><span data-t="chain.3.v">게이트 · 자동 음량 → 부스트 · EQ → 컴프레서 · 리미터</span></li>
+      <li><b data-t="chain.4.k">실제 스피커 · 마이크</b><span data-t="chain.4.v">기본 장치 그대로</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sheet open" id="open">
+  <header class="sechead"><h2 data-t="nav.open">오픈소스</h2></header>
+  <div class="cards">
+    <a class="card" data-link="repo" href="#download">
+      <h3>GitHub</h3>
+      <p data-t="open.gh.text">전체 소스, 릴리스, 변경 내역, 버그 제보.</p>
+      <span class="go" data-t="open.gh.go">저장소 열기</span>
+    </a>
+    <div class="card">
+      <h3>GPL-3.0</h3>
+      <p data-t="open.gpl.text">누구나 쓰고, 고치고, 다시 배포할 수 있습니다. 고친 버전도 같은 조건으로 공개해야 합니다.</p>
+      <span class="go mute" data-t="open.gpl.note">포함된 Equalizer APO는 GPL-2.0-or-later</span>
+    </div>
+    <a class="card" href="https://buymeacoffee.com/cadev" rel="noopener">
+      <h3 data-t="open.don.title">후원</h3>
+      <p data-t="open.don.text">후원은 개발을 계속하는 데 쓰입니다.</p>
+      <span class="go">Buy Me a Coffee</span>
+    </a>
+  </div>
+</section>
+
+<section class="sheet faq" id="faq">
+  <header class="sechead"><h2 data-t="nav.faq">자주 묻는 질문</h2></header>
+  <div class="qa">
+    <details open>
+      <summary data-t="q1.q">설치할 때 관리자 권한을 묻는 이유는?</summary>
+      <p data-t="q1.a">오디오 엔진을 Windows에 등록하고 장치에 연결하려면 관리자 권한이 필요합니다. 설치할 때, 그리고 새 장치에 처음 연결할 때 한 번씩 묻습니다. 평소에는 일반 권한으로 실행됩니다.</p>
+    </details>
+    <details>
+      <summary data-t="q2.q">"Windows의 PC 보호" 경고가 뜹니다.</summary>
+      <p data-t="q2.a">아직 코드 서명이 없는 새 프로그램이라 뜨는 경고입니다. "추가 정보"를 누르면 "실행" 버튼이 나옵니다. 소스가 공개되어 있으니 직접 빌드해서 쓸 수도 있습니다.</p>
+    </details>
+    <details>
+      <summary data-t="q3.q">어떤 PC에서 되나요?</summary>
+      <p data-t="q3.a">Windows 10과 11, 64비트입니다. 설치 파일은 약 50 MB이고 필요한 구성 요소를 모두 담고 있습니다.</p>
+    </details>
+    <details>
+      <summary data-t="q4.q">소리가 깨지지 않나요?</summary>
+      <p data-t="q4.a">부스트를 크게 올리면 원래는 깨집니다. 그래서 리미터가 기본으로 켜져 있어 상한을 넘는 순간만 눌러 줍니다. 대시보드에서 클립 횟수도 셉니다.</p>
+    </details>
+    <details>
+      <summary data-t="q5.q">어떤 정보를 수집하나요?</summary>
+      <p data-t="q5.a">하루 한 번 새 버전을 확인할 때 앱 버전만 보냅니다. 장치 이름, 오디오 설정, 계정 정보는 보내지 않으며, 설정에서 끌 수 있습니다.</p>
+    </details>
+    <details>
+      <summary data-t="q6.q">지우려면?</summary>
+      <p data-t="q6.a">Windows 설정 → 앱에서 Overgain을 제거하면 됩니다. 제거할 때 오디오 엔진도 함께 지울지 묻습니다.</p>
+    </details>
+  </div>
+</section>
+
+<section class="sheet final" id="download">
+  <svg class="mark big" viewBox="0 0 64 64" aria-hidden="true"><path class="a1" d="M17.858 46.142A20 20 0 0 1 43.472 15.617"/><path class="a2" d="M50.794 25.160A20 20 0 0 1 46.142 46.142"/></svg>
+  <h2 data-t="nav.download">다운로드</h2>
+  <div class="cta">
+    <a class="btn" data-link="download" href="#download" data-t="cta.download">Windows용 다운로드</a>
+    <a class="btn ghost" data-link="repo" href="#open">GitHub</a>
+  </div>
+  <p class="meta"><span data-version>v0.1.0</span> · <span data-t="meta.final">Windows 10/11 64비트 · 약 50 MB · 무료</span></p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <span data-t="foot.1">© CA_DEV · Overgain은 GPL-3.0으로 배포됩니다.</span>
+  <span data-t="foot.2">Equalizer APO와 그 구성 요소는 각 저작권자의 것입니다.</span>
+</footer>
+
+<script src="lang/index.js"></script>
+<script src="lang/en.js"></script>
+<script src="lang/ko.js"></script>
+<script src="lang/ja.js"></script>
+<script src="lang/zh-CN.js"></script>
+<script src="lang/zh-TW.js"></script>
+<script src="lang/es.js"></script>
+<script src="lang/fr.js"></script>
+<script src="lang/de.js"></script>
+<script src="lang/pt-BR.js"></script>
+<script src="lang/ru.js"></script>
+<script src="lang/it.js"></script>
+<script src="lang/tr.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

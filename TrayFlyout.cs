@@ -65,7 +65,6 @@ sealed class TrayFlyout : Form
     }
 
     float Scale_ => DeviceDpi / 96f;
-    bool En => state().Lang == "en";
     Channel Ch(int row) => row == 0 ? state().Output : state().Input;
 
     /// <summary>Opens next to the tray icon; a click on the icon while open just closes it.</summary>
@@ -173,8 +172,8 @@ sealed class TrayFlyout : Form
         }
         g.DrawLine(line, 0, Header + 0.5f, W, Header + 0.5f);
 
-        Row(g, RowOut, En ? "Output boost" : "출력 부스트", 0, accent, mid, midRight);
-        Row(g, RowIn, En ? "Input boost" : "입력 부스트", 1, accent, mid, midRight);
+        Row(g, RowOut, L.T("fly.out"), 0, accent, mid, midRight);
+        Row(g, RowIn, L.T("fly.in"), 1, accent, mid, midRight);
         g.DrawLine(line, 0, Footer + 0.5f, W, Footer + 0.5f);
 
         // processing switch: the knob slides, the colour follows
@@ -184,7 +183,7 @@ sealed class TrayFlyout : Form
             g.DrawPath(p, path);
         using (var b = new SolidBrush(Mix(Mix(Dim, Mute, swT), ok, togT))) g.FillEllipse(b, Pad + 4 + 16 * togT, cy - 4, 8, 8);
         using (var b = new SolidBrush(Mix(Mix(Mute, Text_, swT), ok, togT)))
-            g.DrawString(En ? (state().Enabled ? "Processing on" : "Processing off") : (state().Enabled ? "처리 켜짐" : "처리 꺼짐"),
+            g.DrawString(L.T(state().Enabled ? "fly.on" : "fly.off"),
                 small, b, new RectangleF(Pad + 44, cy - 14, 140, 28), mid);
 
         // open the control panel: fills in and its chevron nudges right under the pointer
@@ -192,7 +191,7 @@ sealed class TrayFlyout : Form
         using (var p = new Pen(Mix(Line2, Mute, btnT))) g.DrawRectangle(p, OpenRect.X + 0.5f, OpenRect.Y + 0.5f, OpenRect.Width - 1, OpenRect.Height - 1);
         var fg = Mix(Mute, Text_, btnT);
         using (var b = new SolidBrush(fg))
-            g.DrawString(En ? "Control panel" : "제어판 열기", small, b, new RectangleF(OpenRect.X, OpenRect.Y, OpenRect.Width - 14, OpenRect.Height), centre);
+            g.DrawString(L.T("fly.open"), small, b, new RectangleF(OpenRect.X, OpenRect.Y, OpenRect.Width - 14, OpenRect.Height), centre);
         using (var p = new Pen(fg, 1.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
         {
             float ax = OpenRect.Right - 17 + 2 * btnT, ay = OpenRect.Y + OpenRect.Height / 2;

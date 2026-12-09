@@ -70,7 +70,7 @@ button { background: none; border: 0; cursor: pointer; }
 
 /* monitor strip shared by the EQ and dynamics pages */
 .mon { display: grid; grid-template-columns: minmax(160px, 230px) minmax(260px, 340px) 1fr auto; gap: 28px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.mon .row { grid-template-columns: 64px 1fr 70px; }
+.mon .row { grid-template-columns: 84px 1fr 70px; }
 .mon canvas { width: 100%; height: 44px; display: block; }
 .mon .mstat { color: var(--mute); font-size: 12px; white-space: nowrap; }
 .mon .mstat em { font-style: normal; color: var(--text); font-size: 15px; margin-left: 10px; font-variant-numeric: tabular-nums; }
@@ -125,7 +125,7 @@ main.soft .page.on > :not(.eqhead):not(.mon), main.soft .page.on .eqhead > :not(
 .read i { font-style: normal; color: var(--mute); margin-left: 6px; font-size: 15px; }
 .read small { display: block; margin-top: 8px; color: var(--mute); font-size: 12px; letter-spacing: .08em; }
 
-.row { display: grid; grid-template-columns: 68px 1fr 76px; align-items: center; gap: 12px; height: 34px; color: var(--mute); }
+.row { display: grid; grid-template-columns: 84px 1fr 76px; align-items: center; gap: 12px; height: 34px; color: var(--mute); }
 .row em { font-style: normal; text-align: right; color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
 .lv { height: 1px; background: var(--line2); position: relative; }
 .lv i { position: absolute; left: 0; top: -1px; height: 3px; background: var(--ok); width: 0; }
@@ -227,7 +227,8 @@ select:focus { outline: none; border-color: var(--mute); }
 #setup #setup-status { color: var(--text); }
 #setup #setup-status.bad { color: var(--bad); user-select: text; }
 #setup .field { margin-top: 18px; }
-#setup .langs { display: flex; gap: 14px; margin-top: 26px; }
+#setup .langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
+#setup .langs .ghost { margin: 0; padding: 9px 6px; font-size: 13px; }
 #setup .lang { flex: 1; padding: 22px 0; font-size: 17px; margin: 0; }
 #setup .lang.on { color: var(--acc); border-color: var(--acc); }
 .check { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 13px; cursor: pointer; }

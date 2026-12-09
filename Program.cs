@@ -31,10 +31,7 @@ static class Program
         if (!WebViewRuntime.Present)
         {
             // Normally handled by setup; this covers a runtime that was removed later, or a copy run without setup.
-            bool en = Installer.En;
-            if (MessageBox.Show(en ? "Overgain needs Microsoft's WebView2 runtime to show its window. Install it now?"
-                                   : "화면 표시에 Microsoft WebView2 런타임이 필요합니다. 지금 설치할까요?",
-                    "Overgain", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return 1;
+            if (MessageBox.Show(L.T("wv.need"), "Overgain", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return 1;
             try { WebViewRuntime.Install(); }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Overgain", MessageBoxButtons.OK, MessageBoxIcon.Warning); return 1; }
         }
@@ -102,6 +99,7 @@ sealed class MainForm : Form
         Text = "Overgain";
         Icon = Logo.Icon(new Size(32, 32));
         tray.Icon = Logo.Icon(SystemInformation.SmallIconSize);
+        L.Use(state.Lang);
         startHidden = background && state.SetupDone; // the first-run setup needs the window
         tray.Visible = true;
         flyout = new TrayFlyout(() => state, EngineStatus, TrayChanged, ShowWindow);
@@ -174,15 +172,14 @@ sealed class MainForm : Form
     /// <summary>Right click on the tray icon: the conventional menu. The quick controls are the left-click flyout.</summary>
     void BuildTrayMenu()
     {
-        bool en = state.Lang == "en";
         var items = tray.ContextMenuStrip!.Items;
         items.Clear();
         if (update != null && !updateBusy)
-            items.Add(en ? $"Install update {update.Version}" : $"업데이트 {update.Version} 설치", null, (_, _) => { ShowWindow(); _ = InstallUpdateAsync(); });
-        items.Add(en ? "Open control panel" : "제어판 열기", null, (_, _) => ShowWindow());
-        items.Add(en ? "Support Overgain" : "후원하기", null, (_, _) => { ShowWindow(); Post(new { type = "donate" }); });
+            items.Add(L.T("tray.update", update.Version), null, (_, _) => { ShowWindow(); _ = InstallUpdateAsync(); });
+        items.Add(L.T("tray.open"), null, (_, _) => ShowWindow());
+        items.Add(L.T("tray.support"), null, (_, _) => { ShowWindow(); Post(new { type = "donate" }); });
         items.Add(new ToolStripSeparator());
-        items.Add(en ? "Quit" : "종료", null, (_, _) => { quitting = true; Close(); });
+        items.Add(L.T("tray.quit"), null, (_, _) => { quitting = true; Close(); });
     }
 
     // Donation pages. The UI only names which one ("bmc" / "github"); the address never comes from it.
@@ -212,9 +209,7 @@ sealed class MainForm : Form
         if (update != null && !Visible && toldUpdate != update.Version)
         {
             toldUpdate = update.Version;
-            tray.ShowBalloonTip(4000, "Overgain", state.Lang == "en"
-                ? $"Version {update.Version} is available. Right-click the tray icon to install."
-                : $"새 버전 {update.Version}이 나왔습니다. 트레이 아이콘을 오른쪽 클릭해 설치하세요.", ToolTipIcon.None);
+            tray.ShowBalloonTip(4000, "Overgain", L.T("tray.new", update.Version), ToolTipIcon.None);
         }
     }
 
@@ -256,15 +251,14 @@ sealed class MainForm : Form
 
     (string, Color) EngineStatus()
     {
-        bool en = state.Lang == "en";
         bool unhooked = new[] { audio.Resolve(DataFlow.Render, state.Output.DeviceId), audio.Resolve(DataFlow.Capture, state.Input.DeviceId) }
             .Select(d => AudioHub.GuidOf(d?.ID)).OfType<string>().Any(g => !engine.Hooked.Contains(g));
-        return !engine.Installed ? (en ? "Engine not installed" : "엔진 미설치", Color.FromArgb(239, 83, 80))
-            : setupBusy ? (en ? "Connecting engine" : "엔진 연결 중", Color.FromArgb(139, 137, 133))
-            : engine.PluginStale ? (en ? "Engine update needed" : "엔진 업데이트 필요", Color.FromArgb(255, 146, 51))
-            : unhooked ? (en ? "Device not connected" : "장치 미연결", Color.FromArgb(255, 146, 51))
-            : !state.Enabled ? (en ? "Engine disabled" : "엔진 비활성화됨", Color.FromArgb(139, 137, 133))
-            : (en ? "Engine running" : "엔진 동작 중", Color.FromArgb(67, 195, 131));
+        return !engine.Installed ? (L.T("st.none"), Color.FromArgb(239, 83, 80))
+            : setupBusy ? (L.T("st.busy"), Color.FromArgb(139, 137, 133))
+            : engine.PluginStale ? (L.T("st.stale"), Color.FromArgb(255, 146, 51))
+            : unhooked ? (L.T("st.unhooked"), Color.FromArgb(255, 146, 51))
+            : !state.Enabled ? (L.T("st.off"), Color.FromArgb(139, 137, 133))
+            : (L.T("st.run"), Color.FromArgb(67, 195, 131));
     }
 
     /// <summary>
@@ -310,9 +304,7 @@ sealed class MainForm : Form
         }
         if (toldAboutTray) return;
         toldAboutTray = true;
-        tray.ShowBalloonTip(3000, "Overgain", state.Lang == "en"
-            ? "Still running. Left-click the tray icon for quick controls, right-click to quit."
-            : "계속 실행 중입니다. 트레이 아이콘 왼쪽 클릭은 빠른 조작, 오른쪽 클릭은 종료입니다.", ToolTipIcon.None);
+        tray.ShowBalloonTip(3000, "Overgain", L.T("tray.still"), ToolTipIcon.None);
     }
 
     void ShowWindow()
@@ -399,6 +391,7 @@ sealed class MainForm : Form
                     break;
                 case "state":
                     state = msg.GetProperty("state").Deserialize<AppState>(AppState.Json) ?? state;
+                    L.Use(state.Lang);
                     state.Save();
                     Autostart.Apply(state.Autostart);
                     flyout.Sync();

@@ -32,6 +32,8 @@
 
   <ItemGroup>
     <Content Include="ui\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Host strings (tray, installer): see L.cs -->
+    <EmbeddedResource Include="lang\*.json" LogicalName="lang.%(Filename).json" />
     <!-- Licence texts shown in Settings > 정보 > 오픈소스 라이선스 (single source: the repo files) -->
     <Content Include="LICENSE" Link="ui\licenses\gpl-3.0.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="engine-setup\eapo\License.txt" Link="ui\licenses\gpl-2.0.txt" CopyToOutputDirectory="PreserveNewest" />
