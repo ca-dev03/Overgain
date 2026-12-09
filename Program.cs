@@ -32,8 +32,8 @@ static class Program
         {
             // Normally handled by setup; this covers a runtime that was removed later, or a copy run without setup.
             bool en = Installer.En;
-            if (MessageBox.Show(en ? "Overgain needs Microsoft's WebView2 runtime to show its window. Download and install it now?"
-                                   : "Overgain 화면을 띄우려면 Microsoft WebView2 런타임이 필요합니다. 지금 내려받아 설치할까요?",
+            if (MessageBox.Show(en ? "Overgain needs Microsoft's WebView2 runtime to show its window. Install it now?"
+                                   : "화면 표시에 Microsoft WebView2 런타임이 필요합니다. 지금 설치할까요?",
                     "Overgain", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return 1;
             try { WebViewRuntime.Install(); }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Overgain", MessageBoxButtons.OK, MessageBoxIcon.Warning); return 1; }
@@ -182,8 +182,12 @@ sealed class MainForm : Form
     (string, Color) EngineStatus()
     {
         bool en = state.Lang == "en";
+        bool unhooked = new[] { audio.Resolve(DataFlow.Render, state.Output.DeviceId), audio.Resolve(DataFlow.Capture, state.Input.DeviceId) }
+            .Select(d => AudioHub.GuidOf(d?.ID)).OfType<string>().Any(g => !engine.Hooked.Contains(g));
         return !engine.Installed ? (en ? "Engine not installed" : "엔진 미설치", Color.FromArgb(239, 83, 80))
+            : setupBusy ? (en ? "Connecting engine" : "엔진 연결 중", Color.FromArgb(139, 137, 133))
             : engine.PluginStale ? (en ? "Engine update needed" : "엔진 업데이트 필요", Color.FromArgb(255, 146, 51))
+            : unhooked ? (en ? "Device not connected" : "장치 미연결", Color.FromArgb(255, 146, 51))
             : !state.Enabled ? (en ? "Engine disabled" : "엔진 비활성화됨", Color.FromArgb(139, 137, 133))
             : (en ? "Engine running" : "엔진 동작 중", Color.FromArgb(67, 195, 131));
     }
@@ -232,8 +236,8 @@ sealed class MainForm : Form
         if (toldAboutTray) return;
         toldAboutTray = true;
         tray.ShowBalloonTip(3000, "Overgain", state.Lang == "en"
-            ? "Still running in the background. Right-click the tray icon to quit; left-click it for quick controls."
-            : "백그라운드에서 계속 실행 중입니다. 완전히 끄려면 트레이 아이콘을 오른쪽 클릭하세요. 왼쪽 클릭은 빠른 조작입니다.", ToolTipIcon.None);
+            ? "Still running. Left-click the tray icon for quick controls, right-click to quit."
+            : "계속 실행 중입니다. 트레이 아이콘 왼쪽 클릭은 빠른 조작, 오른쪽 클릭은 종료입니다.", ToolTipIcon.None);
     }
 
     void ShowWindow()
@@ -270,6 +274,7 @@ sealed class MainForm : Form
         var i = audio.Resolve(DataFlow.Capture, state.Input.DeviceId);
         boundKey = $"{o?.ID}|{i?.ID}";
         engine.Apply(state, AudioHub.GuidOf(o?.ID), AudioHub.GuidOf(i?.ID));
+        AutoConnect(o, i);
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -365,6 +370,23 @@ sealed class MainForm : Form
         audio.SetMonitorLevel(state.MonitorDb);
         if (engineMonitor) dyn.SetMonitor(Math.Pow(10, state.MonitorDb / 20));
         engine.Apply(state, AudioHub.GuidOf(o?.ID), AudioHub.GuidOf(i?.ID));
+        AutoConnect(o, i);
+    }
+
+    readonly HashSet<string> autoTried = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// A selected device the engine is not attached to (new headset, changed default, ...) gets
+    /// attached right away instead of asking the user to go find a button. Attaching needs
+    /// administrator rights, so this is one UAC prompt - tried once per device per run, so a
+    /// declined prompt does not come back until the app restarts or the user retries.
+    /// </summary>
+    void AutoConnect(MMDevice? o, MMDevice? i)
+    {
+        if (setupBusy || !state.SetupDone || !engine.Installed || !EngineSetup.HelperPresent) return;
+        var missing = new[] { o, i }.Select(d => AudioHub.GuidOf(d?.ID)).OfType<string>()
+            .Where(g => !engine.Hooked.Contains(g) && autoTried.Add(g)).ToArray();
+        if (missing.Length > 0) BeginInvoke(() => _ = SetupEngineAsync("install"));
     }
 
     /// <summary>Returns true when the meter was pointed at a different device.</summary>

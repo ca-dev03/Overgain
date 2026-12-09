@@ -165,8 +165,8 @@ static class Installer
                 MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return 1;
         // The audio engine keeps working without the app; only take out the one this app installed, and only if wanted.
         if (!silent && TestRoot == null && EngineSetup.Owned) engine = MessageBox.Show(
-                en ? "Also remove the audio engine (Equalizer APO) that Overgain installed?\nBoost, EQ and dynamics stop when it is removed. This asks for administrator rights."
-                   : "Overgain이 설치한 오디오 엔진(Equalizer APO)도 함께 제거할까요?\n제거하면 부스트·EQ·다이내믹스가 멈춥니다. 관리자 권한을 한 번 묻습니다.",
+                en ? "Also remove the audio engine (Equalizer APO)?\nBoost, EQ and dynamics stop working without it."
+                   : "오디오 엔진(Equalizer APO)도 제거할까요?\n제거하면 부스트·EQ·다이내믹스가 멈춥니다.",
                 "Overgain", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
         if (TestRoot == null)
         {
@@ -271,13 +271,13 @@ sealed class SetupForm : Form
         using var mute = new SolidBrush(Mute);
         g.DrawString("Overgain", title, text, 96, 38);
         g.DrawString(version, small, mute, 100, 76);
-        g.DrawString(en ? "Boosts output and microphone volume beyond the device limit, with EQ and dynamics."
-                        : "출력과 마이크 음량을 장치 한계 너머로 키웁니다. EQ와 다이내믹스 포함.", small, mute, new RectangleF(36, 122, 448, 40));
+        g.DrawString(en ? "Speaker and mic volume past the device limit, with EQ and dynamics."
+                        : "스피커·마이크 음량을 장치 한계 이상으로. EQ와 다이내믹스 포함.", small, mute, new RectangleF(36, 122, 448, 40));
         g.DrawString(en ? "Installs to:" : "설치 위치:", small, mute, 36, 168);
         g.DrawString(dir, small, text, new RectangleF(36, 188, 448, 20), new StringFormat { Trimming = StringTrimming.EllipsisPath, FormatFlags = StringFormatFlags.NoWrap });
         if (error == null && !runtime)
-            g.DrawString(en ? "The WebView2 runtime this PC lacks is downloaded from Microsoft and installed too (needs internet)."
-                            : "이 PC에 없는 WebView2 런타임도 Microsoft에서 내려받아 함께 설치합니다 (인터넷 필요).", small, mute, new RectangleF(36, 240, 448, 20));
+            g.DrawString(en ? "Also installs Microsoft's WebView2 runtime (needs internet)."
+                            : "Microsoft WebView2 런타임도 함께 설치합니다 (인터넷 필요).", small, mute, new RectangleF(36, 240, 448, 20));
         if (error != null) { using var bad = new SolidBrush(Color.FromArgb(239, 83, 80)); g.DrawString(error, small, bad, new RectangleF(36, 214, 448, 36)); }
         if (progress >= 0)
         {

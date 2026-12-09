@@ -105,7 +105,11 @@ static class EngineSetup
 
         var plugins = Path.Combine(dir!, "VSTPlugins");
         Directory.CreateDirectory(plugins);
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "OvergainDyn.dll"), Path.Combine(plugins, "OvergainDyn.dll"), true);
+        // Skip an identical plugin: the audio service keeps it loaded (locked) while the engine runs,
+        // and attaching another device must not fail over a file that needs no update.
+        var src = Path.Combine(AppContext.BaseDirectory, "OvergainDyn.dll");
+        var dst = Path.Combine(plugins, "OvergainDyn.dll");
+        if (!File.Exists(dst) || !File.ReadAllBytes(src).AsSpan().SequenceEqual(File.ReadAllBytes(dst))) File.Copy(src, dst, true);
 
         if (!present)
         {

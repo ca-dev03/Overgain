@@ -85,6 +85,7 @@ function buildColumn(el) {
   const ch = el.dataset.ch;
   el.innerHTML = `
     <div class="label"><span>${t(ch === 'output' ? 'out' : 'in')}${ch !== 'input' ? '' : `<b class="vdot" data-tipk="voice">${t('voice')}</b>`}</span><select class="devsel"></select></div>
+    <button class="fault" hidden></button>
     <div class="gauge">
       <svg viewBox="0 0 300 262">${gaugeSvg()}</svg>
       <div class="read"><b class="num"></b><i>dB</i><small class="pct"></small></div>
@@ -108,6 +109,17 @@ function engineNeed() {
   const unhooked = Object.keys(CH).some(ch => { const d = deviceOf(ch); return d && !isHooked(d); });
   return E.helper && unhooked ? 'connect' : null;
 }
+// Which engine problem (if any) affects this side: its device is not attached, or a setup error
+// that is not tied to one device (then both sides show it). Null while a setup is running.
+function faultOf(ch) {
+  if (!E.installed || E.busy) return null;
+  const unhooked = c => { const d = deviceOf(c); return d && !isHooked(d); };
+  if (unhooked(ch)) return 'fault.unhooked';
+  const err = E.error && E.error !== 'cancelled';
+  return err && !Object.keys(CH).some(unhooked) ? 'fault.err' : null;
+}
+const goSettings = () => $('.nav[data-page=dev]').click();
+
 function deviceOf(ch) {
   const list = D[ch], id = S[ch].deviceId;
   return list.find(d => d.id === id) || list.find(d => d.isDefault) || list[0];
@@ -131,10 +143,19 @@ function render() {
     const n = $('.g-needle', col);
     n.setAttribute('x1', x0); n.setAttribute('y1', y0); n.setAttribute('x2', x1); n.setAttribute('y2', y1);
 
+    // The side the engine problem is on turns red on the dashboard; clicking it opens Settings.
+    const side = faultOf(ch), fault = $('.fault', col);
+    col.classList.toggle('bad', !!side);
+    fault.hidden = !side;
+    if (side) fault.textContent = t(side);
+
     const hint = $('#hint-' + ch);
+    // The host attaches the engine to a new device by itself; this only shows while that runs
+    // or after it was declined/failed - then a click retries.
     const missing = E.installed && dev && !isHooked(dev);
     hint.classList.toggle('warn', missing);
-    hint.textContent = missing ? t('hint.unhooked') : dev ? dev.name : '';
+    hint.classList.toggle('retry', missing && !E.busy);
+    hint.textContent = !missing ? (dev ? dev.name : '') : E.busy ? t('hint.connecting') : t('hint.unhooked');
   }
 
   renderShared();
@@ -204,8 +225,11 @@ function renderMonitor() {
 // "동작 중" is proven by the plugin's heartbeat, "연결됨" only by the files being installed.
 function renderEngine() {
   // not installed (red) > needs attention (red / accent) > processing switched off (grey) > running (green)
-  const [key, tone] = !E.installed ? ['st.none', 'bad'] : E.error ? ['st.err', 'bad'] : E.stale ? ['st.stale', 'warn']
-    : !S.enabled ? ['st.off', 'idle'] : ['st.run', 'ok'];
+  // A selected device without the engine is not "running", whatever the other device does.
+  const unhooked = E.installed && Object.keys(CH).some(ch => { const d = deviceOf(ch); return d && !isHooked(d); });
+  const [key, tone] = !E.installed ? ['st.none', 'bad'] : E.busy ? ['st.busy', 'idle']
+    : E.error && E.error !== 'cancelled' ? ['st.err', 'bad'] : E.stale ? ['st.stale', 'warn']
+    : unhooked ? ['st.unhooked', 'warn'] : !S.enabled ? ['st.off', 'idle'] : ['st.run', 'ok'];
   const st = $('#engine');
   st.className = 'status ' + tone;
   st.textContent = t(key);
@@ -520,6 +544,32 @@ function setLang(lang) {
   buildDyn();
 }
 
+/* ---------- open-source licences (Settings > 정보) ---------- */
+// Texts live in ui/licenses/ (gpl-3.0 and gpl-2.0 are linked in from the repo by the csproj).
+const LIC = [
+  { name: 'Overgain', what: 'GPL-3.0', file: 'gpl-3.0.txt' },
+  { name: 'Equalizer APO 1.4.2', what: 'GPL-2.0-or-later', file: 'gpl-2.0.txt' },
+  { name: 'eapo-devices', what: 'GPL-2.0-or-later', file: 'gpl-2.0.txt' },
+  { name: 'FFTW 3', what: 'GPL-2.0-or-later', file: 'gpl-2.0.txt' },
+  { name: 'libsndfile', what: 'LGPL-2.1-or-later', file: 'lgpl-2.1.txt' },
+  { name: 'NAudio 2.2.1', what: 'MIT', file: 'naudio.txt' },
+  { name: 'Microsoft WebView2 SDK', what: 'BSD-3-Clause', file: 'webview2.txt' },
+  { name: '.NET runtime', what: 'MIT', file: 'dotnet.txt' },
+];
+function openLicenses() {
+  $('#lic-list').innerHTML = LIC.map((l, i) => `<li><button data-i="${i}"><b>${l.name}</b><small>${l.what}</small></button></li>`).join('');
+  $('#licenses').hidden = false;
+  showLicense(0);
+}
+async function showLicense(i) {
+  $$('#lic-list button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  const pre = $('#lic-text');
+  pre.textContent = '';
+  pre.scrollTop = 0;
+  try { pre.textContent = await (await fetch('licenses/' + LIC[i].file)).text(); }
+  catch { pre.textContent = LIC[i].what; }
+}
+
 /* ---------- first-run setup ---------- */
 // Steps: 0 language, 1 devices, 2 engine, 3 shortcut + start with Windows, 4 done.
 const SETUP_LAST = 4;
@@ -663,7 +713,12 @@ document.addEventListener('click', e => {
   else if (el.classList.contains('vw')) { S[chOf(el)].view = el.dataset.view; commit(); }
   else if (el.classList.contains('engine-act')) send({ type: 'engineSetup', action: el.dataset.action });
   else if (el.id === 'rerun') showSetup(0);
-  else if (el.id === 'support') send({ type: 'support' }); // the host opens the page in the default browser
+  else if (el.classList.contains('retry')) send({ type: 'engineSetup', action: 'install' }); // attach the engine to this device
+  else if (el.closest('#donate')) send({ type: 'support' }); // the host opens the page in the default browser
+  else if (el.classList.contains('fault') || el.id === 'engine') goSettings();
+  else if (el.id === 'licenses-open') openLicenses();
+  else if (el.id === 'licenses-close' || el.id === 'licenses') $('#licenses').hidden = true;
+  else if (el.closest('#lic-list button')) showLicense(+el.closest('button').dataset.i);
 });
 
 // One floating box for every [data-tipk]; placed under the element and kept inside the window.
