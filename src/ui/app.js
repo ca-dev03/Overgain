@@ -17,7 +17,7 @@ const themeOf = s => THEMES.includes(s?.theme) ? s.theme : THEMES[0];
 const PAL = {};
 function setTheme(theme) {
   document.documentElement.dataset.theme = THEMES.includes(theme) ? theme : THEMES[0];
-  $$('#theme .tcard').forEach(c => { const on = c.dataset.theme === document.documentElement.dataset.theme; c.classList.toggle('on', on); c.setAttribute('aria-checked', on); });
+  $$('.tcard').forEach(c => { const on = c.dataset.theme === document.documentElement.dataset.theme; c.classList.toggle('on', on); c.setAttribute('aria-checked', on); });
   const cs = getComputedStyle(document.documentElement);
   for (const v of ['--acc', '--ok', '--bad', '--mute', '--c-comp', '--c-agc']) PAL[v] = cs.getPropertyValue(v).trim();
   CH.output.color = PAL['--acc'];
@@ -546,7 +546,7 @@ function init(msg) {
   setTheme(themeOf(S));
   render();
   if (!S.setupDone && $('#setup').hidden) showSetup(0);
-  if (setupWait && !E.busy) { setupWait = false; if (!E.error) showSetup(3); }
+  if (setupWait && !E.busy) { setupWait = false; if (!E.error) showSetup(4); }
 }
 
 // (Re)builds everything that carries text. Safe to call again when the language changes.
@@ -558,12 +558,13 @@ function setLang(lang) {
     const have = Object.entries(LANGS).filter(([c]) => I18N[c]);
     $('#lang').innerHTML = have.map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
     $('#setup .langs').innerHTML = have.map(([c, n]) => `<button class="ghost lang" data-lang="${c}">${n}</button>`).join('');
-    $('#theme').innerHTML = THEMES.map(id =>
+    const cards = THEMES.map(id =>
       `<button class="tcard" role="radio" data-theme="${id}">` +
       `<svg viewBox="0 0 120 64" aria-hidden="true"><rect class="tbg" x="0.5" y="0.5" width="119" height="63"/>` +
       `<path class="tg" d="M14 46 A20 20 0 1 1 50 46"/><path class="ta" d="M14 46 A20 20 0 0 1 42 19.96"/>` +
       `<path class="tb" d="M64 16 H110"/><path class="ti" d="M64 48 L72 34 L80 42 L88 26 L96 38 L104 30 L110 36"/></svg>` +
       `<span data-t="theme.${id}"></span></button>`).join('');
+    $$('.tcards').forEach(el => el.innerHTML = cards); // Settings and the first-run setup
   }
   builtLang = LANG;
   document.documentElement.lang = LANG;
@@ -634,8 +635,8 @@ async function showLicense(i) {
 }
 
 /* ---------- first-run setup ---------- */
-// Steps: 0 language, 1 devices, 2 engine, 3 shortcut + start with Windows, 4 done.
-const SETUP_LAST = 4;
+// Steps: 0 language, 1 theme, 2 devices, 3 engine, 4 shortcut + start with Windows, 5 done.
+const SETUP_LAST = 5;
 let setupStep = 0, setupWait = false; // setupWait: an install started from the wizard is still running
 function showSetup(step) {
   setupStep = step;
@@ -645,7 +646,7 @@ function showSetup(step) {
 function renderSetup() {
   const el = $('#setup');
   if (el.hidden) return;
-  const need = engineNeed(), engineStep = setupStep === 2, busy = !!E.busy;
+  const need = engineNeed(), engineStep = setupStep === 3, busy = !!E.busy;
   $$('section', el).forEach(s => s.classList.toggle('on', +s.dataset.step === setupStep));
   $$('.steps i', el).forEach((d, i) => d.classList.toggle('on', i <= setupStep));
   $$('.lang', el).forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
@@ -666,19 +667,19 @@ $('#setup').addEventListener('click', e => {
   const el = e.target;
   if (el.classList.contains('lang')) { S.lang = el.dataset.lang; setLang(S.lang); commit(); }
   else if (el.id === 'setup-back') showSetup(setupStep - 1);
-  else if (el.id === 'setup-skip') showSetup(3);
+  else if (el.id === 'setup-skip') showSetup(4);
   else if (el.id === 'setup-next') {
     if (setupStep === SETUP_LAST) { S.setupDone = true; $('#setup').hidden = true; commit(); }
-    else if (setupStep === 3) {
+    else if (setupStep === 4) {
       if ($('#setup-shortcut').checked) send({ type: 'shortcut' });
       if ($('#setup-reset').checked) {
         // Sound settings back to the recommended ones; which devices, language etc. stay as chosen.
         for (const ch of Object.keys(CH)) S[ch] = { ...structuredClone(DEF[ch]), deviceId: S[ch].deviceId, view: S[ch].view };
         commit();
       }
-      showSetup(4);
+      showSetup(5);
     }
-    else if (setupStep === 2 && engineNeed()) { setupWait = true; send({ type: 'engineSetup', action: 'install' }); }
+    else if (setupStep === 3 && engineNeed()) { setupWait = true; send({ type: 'engineSetup', action: 'install' }); }
     else showSetup(setupStep + 1);
   }
 });
@@ -754,7 +755,7 @@ document.addEventListener('input', e => {
   else return;
   commit();
 });
-$('#theme').addEventListener('click', e => {
+document.addEventListener('click', e => {
   const card = e.target.closest('.tcard');
   if (!card) return;
   S.theme = card.dataset.theme; setTheme(S.theme); commit();

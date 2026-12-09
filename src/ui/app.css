@@ -246,6 +246,8 @@ select:focus { outline: none; border-color: var(--mute); }
 #setup .field { margin-top: 18px; }
 #setup .langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
 #setup .langs .ghost { margin: 0; padding: 9px 6px; font-size: 13px; }
+#setup .tcards { grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px; }
+#setup .tcard { font-size: 13px; }
 #setup .lang { flex: 1; padding: 22px 0; font-size: 17px; margin: 0; }
 #setup .lang.on { color: var(--acc); border-color: var(--acc); }
 .check { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 13px; cursor: pointer; }

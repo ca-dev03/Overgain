@@ -163,33 +163,37 @@
   </footer>
 
 </div>
-<!-- First-run setup: language, devices, engine install. Shown until state.setupDone. -->
+<!-- First-run setup: language + theme, devices, engine install. Shown until state.setupDone. -->
 <div id="setup" class="overlay" hidden>
   <div class="card">
-    <div class="steps"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="steps"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <section data-step="0">
       <h1>Language</h1>
       <div class="langs"></div>
     </section>
     <section data-step="1">
+      <h1 data-t="gen.theme"></h1>
+      <div class="tcards" role="radiogroup"></div>
+    </section>
+    <section data-step="2">
       <h1 data-t="setup.dev.title"></h1>
       <p data-t="setup.dev.text"></p>
       <div class="field" data-ch="output"><div class="label" data-t="dev.out"></div><select class="devsel"></select></div>
       <div class="field" data-ch="input"><div class="label" data-t="dev.in"></div><select class="devsel"></select></div>
     </section>
-    <section data-step="2">
+    <section data-step="3">
       <h1 data-t="setup.eng.title"></h1>
       <p data-t="setup.eng.text"></p>
       <p id="setup-status"></p>
     </section>
-    <section data-step="3">
+    <section data-step="4">
       <h1 data-t="setup.opt.title"></h1>
       <p data-t="setup.opt.text"></p>
       <label class="check"><input type="checkbox" id="setup-shortcut" checked><i></i><span data-t="setup.opt.shortcut"></span></label>
       <label class="check"><input type="checkbox" id="setup-reset" checked><i></i><span data-t="setup.opt.reset"></span></label>
       <div class="field"><div class="label" data-t="gen.auto"></div><select class="autosel"><option value="off" data-t="auto.off"></option><option value="background" data-t="auto.background"></option><option value="window" data-t="auto.window"></option></select></div>
     </section>
-    <section data-step="4">
+    <section data-step="5">
       <h1 data-t="setup.done.title"></h1>
       <p id="setup-done"></p>
     </section>

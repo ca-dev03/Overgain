@@ -12,7 +12,8 @@ namespace Overgain;
 /// The distributed OvergainSetup.exe is the app itself, published as one self-contained file with
 /// the rest of its files (ui/, engine/, the plugin) embedded as payload.zip. Started from anywhere
 /// but the install folder it offers to install: copies itself there, unpacks the payload, adds a
-/// Start menu entry and an "Apps" uninstall entry, and starts the installed copy. It installs
+/// Start menu entry and an "Apps" uninstall entry, installs the audio engine on a PC that has none
+/// or replaces an outdated plugin in its own engine, and starts the installed copy. It installs
 /// for the whole PC under Program Files, so setup and uninstall ask for administrator rights
 /// once (they restart themselves elevated); the app itself then runs without them.
 /// A normal development build has no payload and never takes this path.
@@ -23,6 +24,7 @@ static class Installer
     // Dev/test hook: OVERGAIN_INSTALL_TEST=<folder> keeps a trial install inside that folder
     // (program files, Start menu shortcut) and under its own per-user uninstall entry - no admin rights.
     const string Child = "--elevated-child";
+    const string NoEngine = "--no-engine"; // updates leave the audio engine as it is
     static readonly string? TestRoot = Environment.GetEnvironmentVariable("OVERGAIN_INSTALL_TEST");
     static string AppId => TestRoot == null ? "Overgain" : "Overgain-test";
 
@@ -93,8 +95,8 @@ static class Installer
         if (silent)
         {
             int code;
-            if (NeedsAdmin) code = RunElevated([Child]);
-            else try { Install(null); code = 0; } catch (Exception ex) { Console.Error.WriteLine(ex.Message); code = 1; }
+            if (NeedsAdmin) code = RunElevated(update ? [Child, NoEngine] : [Child]);
+            else try { Install(null, engine: !update); code = 0; } catch (Exception ex) { Console.Error.WriteLine(ex.Message); code = 1; }
             if (update && File.Exists(InstalledExe)) Launch();
             return code;
         }
@@ -115,7 +117,7 @@ static class Installer
         void Report(string text) { if (file != null) try { File.WriteAllText(file, text); } catch { } }
         try
         {
-            Install(p => Report(p.ToString(CultureInfo.InvariantCulture)));
+            Install(p => Report(p.ToString(CultureInfo.InvariantCulture)), engine: !args.Contains(NoEngine));
             return 0;
         }
         catch (Exception ex) { Report("!" + ex.Message); return 1; }
@@ -153,7 +155,7 @@ static class Installer
         return p.ExitCode == 0;
     }
 
-    static void Install(Action<double>? progress)
+    static void Install(Action<double>? progress, bool engine = true)
     {
         if (!WebViewRuntime.Present) WebViewRuntime.Install(); // first: needs the internet, so fail before anything is copied
         progress?.Invoke(0.05);
@@ -161,7 +163,7 @@ static class Installer
         Directory.CreateDirectory(InstallDir);
         File.Copy(Environment.ProcessPath!, InstalledExe, true);
         progress?.Invoke(0.35);
-        Unpack(p => progress?.Invoke(0.35 + 0.6 * p));
+        Unpack(p => progress?.Invoke(0.35 + 0.5 * p));
         Shortcut(StartMenuLink);
         using (var key = RegRoot.CreateSubKey(UninstallKey + AppId))
         {
@@ -175,7 +177,59 @@ static class Installer
             long kb = new DirectoryInfo(InstallDir).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length) / 1024;
             key.SetValue("EstimatedSize", (int)kb, RegistryValueKind.DWord);
         }
+        progress?.Invoke(0.85);
+        if (TestRoot == null)
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\EqualizerAPO");
+            var dir = key?.GetValue("InstallPath") as string;
+            if (dir == null || !File.Exists(Path.Combine(dir, "EqualizerAPO.dll")))
+            {
+                // A PC without Equalizer APO: install the bundled one on the default speaker and mic, so the
+                // app works right away (the first-run setup can attach other devices). Not on updates.
+                if (engine) RunEngine("install", DefaultDeviceGuids());
+            }
+            else if (EngineSetup.Owned && PluginDiffers(Path.Combine(dir, "VSTPlugins", "OvergainDyn.dll")))
+            {
+                // Our engine with an older plugin: replace it now (same rights), on the devices it is attached to,
+                // instead of leaving "engine update needed" for the user.
+                using var child = key!.OpenSubKey("Child APOs");
+                RunEngine("reinstall", child?.GetSubKeyNames() ?? []);
+            }
+        }
         progress?.Invoke(1);
+    }
+
+    static bool PluginDiffers(string installed)
+    {
+        var shipped = Path.Combine(InstallDir, "OvergainDyn.dll");
+        return File.Exists(shipped) && (!File.Exists(installed)
+            || !File.ReadAllBytes(shipped).AsSpan().SequenceEqual(File.ReadAllBytes(installed)));
+    }
+
+    static IEnumerable<string> DefaultDeviceGuids()
+    {
+        using var devices = new NAudio.CoreAudioApi.MMDeviceEnumerator();
+        return new[] { NAudio.CoreAudioApi.DataFlow.Render, NAudio.CoreAudioApi.DataFlow.Capture }
+            .Select(f => { try { return AudioHub.GuidOf(devices.GetDefaultAudioEndpoint(f, NAudio.CoreAudioApi.Role.Multimedia).ID); } catch { return null; } })
+            .OfType<string>().ToArray();
+    }
+
+    /// <summary>
+    /// Engine work during setup: runs the installed copy (it has the engine files) with these same rights.
+    /// A failure does not fail the install; the app then shows the engine state and offers the fix itself.
+    /// </summary>
+    static void RunEngine(string action, IEnumerable<string> guids)
+    {
+        var log = Path.GetTempFileName();
+        try
+        {
+            var psi = new ProcessStartInfo(InstalledExe) { UseShellExecute = false, CreateNoWindow = true };
+            foreach (var a in new[] { "--engine", action, log }.Concat(guids)) psi.ArgumentList.Add(a);
+            using var p = Process.Start(psi)!;
+            p.WaitForExit();
+        }
+        catch { }
+        finally { try { File.Delete(log); } catch { } }
     }
 
     /// <summary>The installed copy lost its files (or was updated by hand): put them back.</summary>
@@ -244,6 +298,8 @@ static class Installer
             // This user's own traces, removed before elevating (the elevated copy may be another account).
             Autostart.Apply("off");
             try { File.Delete(DesktopLink); } catch { }
+            // Settings stay, but a later install starts with the first-run setup again (devices, engine).
+            try { var s = AppState.Load(); if (s.SetupDone) { s.SetupDone = false; s.Save(); } } catch { }
         }
         if (NeedsAdmin) return RunElevated(engine ? ["--uninstall", "--silent", "--with-engine"] : ["--uninstall", "--silent"]);
         StopRunning();
@@ -251,7 +307,7 @@ static class Installer
         try { File.Delete(StartMenuLink); } catch { }
         RegRoot.DeleteSubKeyTree(UninstallKey + AppId, false);
         // A running program cannot delete itself: a short-lived helper removes the folder once this has exited.
-        // Settings in %AppData%\Overgain are left alone.
+        // Settings in %AppData%\Overgain are kept (only SetupDone is cleared, above).
         Process.Start(new ProcessStartInfo("cmd.exe", $"/c ping -n 3 127.0.0.1 >nul & rmdir /s /q \"{InstallDir}\"")
             { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
         return 0;
