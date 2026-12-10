@@ -14,6 +14,12 @@ for (const a of document.querySelectorAll('[data-link]')) {
   a.setAttribute('aria-disabled', 'true');
   a.removeAttribute('href');
 }
+// Version shown next to the download: the latest release, so it follows new releases by itself
+// (the number written in index.html is only the fallback if GitHub can't be reached).
+if (REPO) fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+  .then(r => r.ok ? r.json() : null)
+  .then(r => { if (r?.tag_name) for (const el of document.querySelectorAll('[data-version]')) el.textContent = r.tag_name; })
+  .catch(() => { });
 
 /* ---------- language ---------- */
 // Order of preference: ?lang=, the last choice, the browser's languages, English.
