@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://overgain.ca-dev.workers.dev/</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=en</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=ko</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=ja</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=zh-CN</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=zh-TW</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=es</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=fr</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=de</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=pt-BR</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=ru</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=it</loc></url>
+  <url><loc>https://overgain.ca-dev.workers.dev/?lang=tr</loc></url>
 </urlset>
